@@ -2,9 +2,9 @@
 
 **See what you keep repeating to Claude Code, and fix it once.**
 
-[![A 35 second preview: accept, reject or rewrite each suggestion, then paste your choices back](media/demo.gif)](media/demo.mp4)
+[![A 35 second preview: accept, reject or rewrite each suggestion, then paste your choices back](docs/demo.gif)](https://gagan-shuru.github.io/hindsight-coach/)
 
-[Watch the full video](media/demo.mp4) (51 seconds, no sound). Everything shown is made-up example content, and the terminal scenes are simplified.
+[Watch the full video](https://gagan-shuru.github.io/hindsight-coach/) (51 seconds, no sound) or [try the example](https://gagan-shuru.github.io/hindsight-coach/example.html). Everything shown is made-up example content, and the terminal scenes are simplified.
 
 Your past Claude Code sessions already show what slows you down. Hindsight coach reads them and opens a page with the few changes worth making next, each backed by your own prompts:
 
