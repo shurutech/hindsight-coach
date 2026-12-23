@@ -2,9 +2,9 @@
 
 **See what you keep repeating to Claude Code, and fix it once.**
 
-[![You type the same request on three days. One command finds it, you accept a rule, and every new chat in that project starts with it](docs/demo.gif)](https://gagan-shuru.github.io/hindsight-coach/)
+[![You type the same request on three days. One command finds it, you accept a rule, and every new chat in that project starts with it](docs/demo.gif)](https://shurutech.github.io/hindsight-coach/)
 
-**[▶ Watch it with sound](https://gagan-shuru.github.io/hindsight-coach/)** (42 seconds, voice and optional captions) or [try the example](https://gagan-shuru.github.io/hindsight-coach/example.html). The terminal and the report are recordings of a real run on a made-up bakery project, sped up; the other scenes are illustrations.
+**[▶ Watch it with sound](https://shurutech.github.io/hindsight-coach/)** (42 seconds, voice and optional captions) or [try the example](https://shurutech.github.io/hindsight-coach/example.html). The terminal and the report are recordings of a real run on a made-up bakery project, sped up; the other scenes are illustrations.
 
 Your past Claude Code sessions already show what slows you down. Hindsight coach reads them and opens a page with the few changes worth making next, each backed by your own prompts:
 
@@ -20,7 +20,7 @@ There is no score. When Claude was at fault, the page says so.
 You need [Claude Code](https://code.claude.com/docs/en/setup) and [Node 18 or newer](https://nodejs.org).
 
 ```
-claude plugin marketplace add gagan-shuru/hindsight-coach
+claude plugin marketplace add shurutech/hindsight-coach
 claude plugin install hindsight-coach@hindsight-coach
 ```
 
@@ -60,4 +60,4 @@ node --test test/*.test.mjs
 claude --plugin-dir .
 ```
 
-MIT licence.
+Open source under the [MIT licence](LICENSE). Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).

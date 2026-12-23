@@ -1,7 +1,7 @@
 {
   "name": "hindsight-coach",
   "description": "Hindsight coach: learn from your own Claude Code sessions.",
-  "owner": { "name": "Gagan Deep Singh" },
+  "owner": { "name": "Shuru" },
   "plugins": [
     { "name": "hindsight-coach", "source": "./", "description": "Learn from your own Claude Code sessions." }
   ]
