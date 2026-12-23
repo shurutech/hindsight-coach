@@ -2,9 +2,9 @@
 
 **See what you keep repeating to Claude Code, and fix it once.**
 
-[![The same request typed three days running, then one command that turns it into a saved rule](docs/demo.gif)](https://gagan-shuru.github.io/hindsight-coach/)
+[![You type the same request on three days. One command finds it, you accept a rule, and every new chat in that project starts with it](docs/demo.gif)](https://gagan-shuru.github.io/hindsight-coach/)
 
-[Watch the full video](https://gagan-shuru.github.io/hindsight-coach/) (47 seconds, sound effects) or [try the example](https://gagan-shuru.github.io/hindsight-coach/example.html). The terminal and report are recordings of a real run on a made-up bakery project, shortened and sped up; the chat scenes around them are illustrations.
+**[▶ Watch it with sound](https://gagan-shuru.github.io/hindsight-coach/)** (42 seconds, voice and optional captions) or [try the example](https://gagan-shuru.github.io/hindsight-coach/example.html). The terminal and the report are recordings of a real run on a made-up bakery project, sped up; the other scenes are illustrations.
 
 Your past Claude Code sessions already show what slows you down. Hindsight coach reads them and opens a page with the few changes worth making next, each backed by your own prompts:
 
