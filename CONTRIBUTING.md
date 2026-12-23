@@ -1,6 +1,6 @@
 # Contributing
 
-Bug reports, ideas and pull requests are welcome.
+Bug reports, ideas and pull requests are welcome. Please follow the [code of conduct](CODE_OF_CONDUCT.md), and read [Security](SECURITY.md) before reporting a leak.
 
 **Report a bug.** Open an issue with what you ran, what you saw and what you expected, plus your system and Claude Code version. Never paste your own report or prompts: they can hold private work. Rebuild the problem with made-up text.
 
@@ -13,6 +13,8 @@ node --test test/
 claude plugin validate . --strict
 claude --plugin-dir .
 ```
+
+**Send it.** Fork the repo, make a branch, and open a pull request against `main`. For anything bigger than a fix, open an issue first so we can agree on it.
 
 **Keep it small and safe.**
 
