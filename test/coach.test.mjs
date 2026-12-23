@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hc-'));
 process.env.CLAUDE_CONFIG_DIR = path.join(tmp, 'config');
@@ -30,7 +31,7 @@ const got = await c.collect({ data, cwd, days: 30 });
 const D = () => JSON.parse(fs.readFileSync(path.join(data, 'run', 'data.json'), 'utf8'));
 const id = s => Object.values(D().prompts).find(p => p.text.includes(s)).id;
 
-const judge = (dir, say) => { const r = c.check(dir), v = JSON.parse(r.shape); for (const k in v) for (const i in v[k]) v[k][i] = say(k, i); fs.writeFileSync(r.answers, JSON.stringify(v)); return r; };
+const judge = (dir, say) => { const r = c.check(dir), v = JSON.parse(r.shape); for (const k in v) for (const i in v[k]) v[k][i] = say(k, i); c.save(dir, 'verdicts', JSON.stringify(v)); return r; };
 
 test('collects only what a person typed, once, including prompts sent mid-task', () => {
   const all = Object.values(D().prompts).map(p => p.text).join('\n');
@@ -111,4 +112,15 @@ test('a quote that does not prove its claim stops counting, and nothing renders 
 });
 test('choices copied from the online example are refused with a plain reason', () => {
   assert.throws(() => c.apply(data, ['accept 1 2 3, report demo'], tmp), /online example.*made up/);
+});
+test('save writes only the three known files, and only valid JSON', () => {
+  const dir = path.join(tmp, 'save'); fs.mkdirSync(dir, { recursive: true });
+  assert.throws(() => c.save(dir, '../x', '{}'), /needs one of/); assert.throws(() => c.save(dir, 'findings', '{}'), /collect first/); assert.throws(() => c.save(dir, 'revision', '{oops'), /not valid JSON/); assert.throws(() => c.save(dir, 'revision', '[]'), /one object/);
+  assert.equal(c.save(dir, 'revision', '{"kind":"rule"}'), 'Saved revision'); assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'revision.json'), 'utf8')).kind, 'rule');
+});
+test('the save command takes the file in, removes the copy, and clean leaves nothing', () => {
+  const dir = path.join(tmp, 'inbox-data'), inbox = path.join(tmp, 'inbox'), script = new URL('../skills/hindsight-coach/scripts/coach.mjs', import.meta.url).pathname; fs.mkdirSync(path.join(dir, 'run'), { recursive: true }); fs.mkdirSync(inbox, { recursive: true });
+  const run = (...a) => execFileSync(process.execPath, [script, ...a, '--data', dir], { env: { ...process.env, HINDSIGHT_INBOX: inbox }, encoding: 'utf8', stdio: 'pipe' });
+  assert.throws(() => run('save', 'findings')); fs.writeFileSync(path.join(inbox, 'findings.json'), '{"summary":"x"}'); assert.match(run('save', 'findings'), /Saved findings/); assert.equal(fs.existsSync(path.join(inbox, 'findings.json')), false);
+  fs.writeFileSync(path.join(inbox, 'verdicts.json'), '{}'); run('clean'); assert.deepEqual(fs.readdirSync(inbox), []); assert.equal(fs.existsSync(path.join(dir, 'run')), false);
 });

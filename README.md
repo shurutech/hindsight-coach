@@ -2,9 +2,9 @@
 
 **See what you keep repeating to Claude Code, and fix it once.**
 
-[![A 35 second preview: accept, reject or rewrite each suggestion, then paste your choices back](docs/demo.gif)](https://gagan-shuru.github.io/hindsight-coach/)
+[![The same request typed three days running, then one command that turns it into a saved rule](docs/demo.gif)](https://gagan-shuru.github.io/hindsight-coach/)
 
-[Watch the full video](https://gagan-shuru.github.io/hindsight-coach/) (51 seconds, no sound) or [try the example](https://gagan-shuru.github.io/hindsight-coach/example.html). Everything shown is made-up example content, and the terminal scenes are simplified.
+[Watch the full video](https://gagan-shuru.github.io/hindsight-coach/) (47 seconds, sound effects) or [try the example](https://gagan-shuru.github.io/hindsight-coach/example.html). The terminal and report are recordings of a real run on a made-up bakery project, shortened and sped up; the chat scenes around them are illustrations.
 
 Your past Claude Code sessions already show what slows you down. Hindsight coach reads them and opens a page with the few changes worth making next, each backed by your own prompts:
 
@@ -39,6 +39,7 @@ Reply `accept 1, reject 2` to act on what you see. If you have a better idea, pr
 - To write the report, your past prompts and parts of Claude's replies are sent again to your AI provider, under the account you are using. They also become part of that new session's saved transcript.
 - Some common password and key formats are masked, not all. Names and client details are not.
 - A second file, `report-to-share.html`, leaves out your quoted prompts and project labels. Read it before sending: Claude's own sentences may repeat or hint at them.
+- While it works, Claude writes its findings to a `.hindsight-coach` folder in your home folder, because Claude Code protects its own. The script moves each file out at once.
 - Working files are deleted once the report is made. If a run is cut off, they stay until the next run. The latest report, its shareable copy, its suggestions and your choices stay in the plugin's data folder, which Claude Code removes with the last uninstall unless you keep the data.
 
 ## How it avoids making things up

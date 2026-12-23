@@ -3,7 +3,7 @@ name: hindsight-coach
 description: Look back over your past Claude Code sessions and get a friendly report with better prompts, a next thing to learn, and skills drafted from work you repeat.
 argument-hint: "[days] [all]"
 disable-model-invocation: true
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/coach.mjs" *)
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/coach.mjs" *), Edit(~/.hindsight-coach/**)
 ---
 
 # Hindsight coach
@@ -58,7 +58,14 @@ When you hesitate between two rows, use `unclear`. Short prompts, many turns, "c
 
 Fewer, stronger findings beat full sections. Leave a list empty when the evidence is thin.
 
-## 4. Write findings.json at the path `collect` printed
+## 4. Save the findings
+
+Claude Code guards its own folder, so never write there. Save `findings`, `verdicts` and `revision` always in the same two steps:
+
+1. With the Write tool, write the JSON to `~/.hindsight-coach/findings.json` (or `verdicts.json`, or `revision.json`), giving the full path. Never put the JSON in a command.
+2. Run `node "${CLAUDE_SKILL_DIR}/scripts/coach.mjs" save findings --data "${CLAUDE_PLUGIN_DATA}"`. It checks the JSON, moves it into place and removes your copy.
+
+The findings have this shape:
 
 ```json
 {
@@ -83,14 +90,14 @@ Fewer, stronger findings beat full sections. Leave a list empty when the evidenc
 A real quote can still prove nothing. "Updated the page?" is a question, not a missed update.
 
 1. Run `node "${CLAUDE_SKILL_DIR}/scripts/coach.mjs" check --data "${CLAUDE_PLUGIN_DATA}"`. It writes every claim beside the conversation around its evidence.
-2. Give the judging to one fresh subagent. Tell it only this: read the READ file to the end, follow the instructions at its top, write the WRITE file in the SHAPE printed, with "yes" or "no" for each message, and change nothing else. Do not tell it what you hope to find. Without subagents, judge it yourself from that file alone.
-3. Do not argue with a "no" or edit the answers. If you change `findings.json` afterwards, run `check` and the judging again.
+2. Give the judging to one fresh subagent. Tell it only this: read the READ file to the end, follow the instructions at its top, write no files, and reply with only the JSON in the SHAPE printed, with "yes" or "no" for each message. Do not tell it what you hope to find. Without subagents, judge it yourself from that file alone.
+3. Save its answer unchanged with `save verdicts`, as in step 4. Do not argue with a "no". If you change the findings afterwards, save them, then run `check` and the judging again.
 
 ## 6. Render and open
 
 `node "${CLAUDE_SKILL_DIR}/scripts/coach.mjs" render --data "${CLAUDE_PLUGIN_DATA}"`
 
-If it reports an error, fix the JSON and run it again. It checks the evidence and prints anything it dropped. A dropped item stays dropped: do not add evidence to rescue it. Open the REPORT file (`open` on macOS, `xdg-open` on Linux, `explorer.exe` on Windows) and give its full path.
+If it reports an error, fix the JSON, save it, and repeat step 5. It checks the evidence and prints anything it dropped. A dropped item stays dropped: do not add evidence to rescue it. Open the REPORT file (`open` on macOS, `xdg-open` on Linux, `explorer.exe` on Windows) and give its full path.
 
 In chat, give the summary, the numbered items on one line each, and:
 
@@ -104,9 +111,9 @@ Accept only choices the user types. `node "${CLAUDE_SKILL_DIR}/scripts/coach.mjs
 
 `report demo` means the choices came from the online example, whose suggestions are made up: say so, apply nothing by number, and offer to draft any `change` lines as their own ideas. The code comes with choices copied from the page. When the user only types numbers in this session, use the CODE that render printed here. Claude Code may ask them to allow this command.
 
-A line such as `change 3: ask me before deleting` is the user's own idea in place of suggestion 3. Never pass that line to `apply` or put its words in a command. First apply the accept and reject choices, if there are any. Then for each change:
+A line such as `change 3: ask me before deleting` is the user's own idea in place of suggestion 3. Never pass that line to `apply`. Its words go only inside the JSON you save. First apply the accept and reject choices, if there are any. Then for each change:
 
-1. Write `${CLAUDE_PLUGIN_DATA}/revision.json`: one rule, skill or learning object in the step 4 shape, plus `"kind": "rule | skill | learning"`. Leave out `evidence`. Say what the user said, without adding to it. Pick the kind that fits their idea, even if suggestion 3 was another kind.
+1. Save, with `save revision` as in step 4, one rule, skill or learning object in the step 4 shape, plus `"kind": "rule | skill | learning"`. Leave out `evidence`. Say what the user said, without adding to it. Pick the kind that fits their idea, even if suggestion 3 was another kind.
 2. Run `node "${CLAUDE_SKILL_DIR}/scripts/coach.mjs" revise --data "${CLAUDE_PLUGIN_DATA}" 3 report CODE`.
 3. Show the exact text it prints and ask if that is what they meant. If not, repeat from 1. After a yes, run `apply` with `accept 3 report CODE`.
 
