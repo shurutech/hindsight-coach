@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hindsight coach</title>
+<style>
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--font);overflow-x:clip}
+h1,h2,h3,h4,p,ul,blockquote{margin:0}h1,h2,h3{line-height:1.12;text-wrap:balance}h4{font-size:15px;font-weight:600;margin-bottom:8px}
+p{max-width:66ch;overflow-wrap:anywhere}a{color:inherit;text-underline-offset:3px;display:inline-block;padding:10px 0}
+button{font:inherit;font-weight:650;min-height:46px;padding:0 22px;border:2px solid currentColor;border-radius:var(--r);background:none;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none;width:fit-content}summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;flex:none}details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+details{interpolate-size:allow-keywords}details::details-content{height:0;overflow:clip;transition:height .25s,content-visibility .25s allow-discrete}details[open]::details-content{height:auto}
+pre{overflow:auto;max-height:420px;padding:16px;margin:0;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:var(--r)}code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+.choose{display:flex;gap:12px;align-self:start}
+.said{font:600 17px ui-monospace,Menlo,Consolas,monospace}[hidden]{display:none!important}
+.why+.why,.line+.why{margin-top:10px}
+.bar:not(.ready){position:static!important}
+body.long h1{font-size:clamp(26px,2.8vw,34px)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,::details-content{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:root{--bg:light-dark(#fff,#14101c);--ink:light-dark(#1a1228,#f6f1ff);--soft:rgb(0 0 0/.09);--line:rgb(0 0 0/.2);--focus:light-dark(#1a1228,#ffc93c);--r:16px;--font:Nunito,"Trebuchet MS","Segoe UI Variable Text","Segoe UI",Ubuntu,"Noto Sans",sans-serif}
+body{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.deck::-webkit-scrollbar{display:none}
+.card{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(24px,5vw,64px) clamp(16px,6vw,96px)}.card>div{max-width:920px;margin:auto;min-height:100%;display:flex;flex-direction:column;justify-content:safe center;gap:20px}
+h1{font-size:clamp(34px,5.4vw,64px);font-weight:800;letter-spacing:-.02em}h2{font-size:clamp(30px,4.6vw,52px);font-weight:800;letter-spacing:-.015em}.line{font-size:clamp(20px,2.3vw,26px);line-height:1.4;font-weight:600}.kind{font-weight:600}
+
+mark{background:var(--tag);color:var(--tag-ink);border-radius:6px;padding:0 .2em}
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;background:light-dark(#1a1228,#383008);color:#fff;border-radius:18px;padding:18px 22px}.said{color:#ffc93c;font-size:20px}
+@media(max-width:760px){.card>div{justify-content:start}}@media(prefers-color-scheme:dark){.nav :focus-visible{outline-color:#ffc93c}}
+.arrow{width:34px;height:4px;background:currentColor;position:relative;flex:none;align-self:center}.arrow::after{content:"";position:absolute;right:0;top:-6px;width:12px;height:12px;border:solid currentColor;border-width:4px 4px 0 0;transform:rotate(45deg)}
+.good{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 28px;font-size:20px}.good li{display:flex;gap:14px;align-items:center;font-weight:600}.good li::before,.fine::before{content:"";flex:none;width:8px;height:17px;margin:0 5px 4px;border:solid;border-width:0 4px 4px 0;rotate:42deg}
+/* Same flat, solid shape as the chat bubbles and the Next button. The one not chosen drains to grey. */
+.choose button{--c:#8fe3b4;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:164px;min-height:58px;padding-inline:20px;font-size:19px;background:var(--c);color:#1a1228;border:0;transition:background .2s,color .2s,filter .15s}.choose .reject{--c:#ffaba6}
+.choose i{flex:none;width:18px;height:18px;position:relative}.accept i::before{content:"";position:absolute;left:5px;top:-2px;width:8px;height:15px;border:solid;border-width:0 4px 4px 0;rotate:42deg}.reject i::before,.reject i::after{content:"";position:absolute;left:7px;top:-1px;width:4px;height:20px;background:currentColor;rotate:45deg}.reject i::after{rotate:-45deg}
+.choose button:hover{filter:brightness(1.07)}.choose button[aria-pressed=true] i{animation:stamp .3s cubic-bezier(.2,1.6,.4,1)}.choose:has([aria-pressed=true]) button[aria-pressed=false]{background:light-dark(#e9e6ee,#322d3c);color:light-dark(#5a5368,#bdb6ca)}@keyframes stamp{from{scale:.3}}
+/* One accent per kind of card. Light: bright card, dark answer. Dark: deep card, the accent marks what you say. */
+.card{--accent:#ffc93c;--deep:#17140a;--card:light-dark(var(--accent),var(--deep));--you:light-dark(#fff,var(--accent));--tag:light-dark(var(--accent),#15121c);--tag-ink:light-dark(#1a1228,var(--accent));background:var(--card);color:light-dark(#1a1228,#f5f2fb);padding-block:clamp(16px,3.2vh,44px)}
+.learning{--accent:#8fe3b4;--deep:#0d1712}.rule{--accent:#9ad0ff;--deep:#0c141d}.skill{--accent:#ff9d7a;--deep:#1a110d}.fixes{--accent:#d9c6ff;--deep:#141020}.miss{--accent:#d5dbe0;--deep:#121417}
+.card>div{max-width:1080px;gap:10px}.card.end>div{max-width:920px;gap:20px}
+.tile{display:grid;gap:clamp(14px,2.8vh,26px)}.tile>h1,.tile>h2{font-size:clamp(28px,3.7vw,46px);max-width:none;text-align:center}.end h2{text-align:center}
+.compare{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:16px}
+.compare>div{border-radius:20px;padding:clamp(14px,2.4vh,24px) 22px;display:flex;flex-direction:column;gap:clamp(8px,1.5vh,14px)}.compare h3{font-size:20px;text-align:center}
+.now-side{background:light-dark(rgb(255 255 255/.48),rgb(255 255 255/.07))}.next-side{background:light-dark(#1a1228,color-mix(in srgb,var(--accent) 13%,var(--deep)));color:#fff;box-shadow:inset 0 0 0 2px light-dark(transparent,var(--accent))}.next-side>:not(h3){margin-block:auto}
+.speech{font-size:19px;line-height:1.38;padding:12px 18px;overflow-wrap:anywhere;width:fit-content;max-width:88%}.speech p{max-width:none}.speech.you{align-self:end;background:var(--you);color:#1a1228;border-radius:18px 18px 4px 18px}.speech.claude{align-self:start;background:light-dark(#1a1228,#3b3745);color:#fff;border-radius:18px 18px 18px 4px;font-weight:600}
+.short{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.lines{display:grid;gap:8px;padding-block:6px;width:220px;max-width:100%}.lines i{height:6px;border-radius:3px;background:currentColor;opacity:.4;width:100%}.lines i+i{width:62%}
+.adds{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.chip{background:var(--tag);color:var(--tag-ink);border-radius:8px;padding:5px 11px;font-size:16px;line-height:1.3;font-weight:700}
+.paper{background:var(--you);color:#1a1228;padding:16px 20px;border-radius:4px;font-size:19px;line-height:1.42;font-weight:600;rotate:-1deg}.cmd{font:700 21px ui-monospace,Menlo,Consolas,monospace;background:var(--accent);color:#1a1228;border-radius:10px;padding:13px 16px;overflow-wrap:anywhere}.does{display:grid;gap:14px;justify-items:center;text-align:center;font-size:19px}
+.fine{display:flex;align-items:center;align-self:center;gap:12px;font-weight:700;font-size:clamp(22px,2.6vw,30px);line-height:1.25}.foot summary{font-weight:600;margin-inline:auto}.foot pre{background:light-dark(rgb(255 255 255/.6),rgb(255 255 255/.07))}
+@media(prefers-reduced-motion:no-preference){.card:not(.seen) .compare>div>:not(h3){opacity:0}.seen .compare>div>:not(h3){animation:turn .35s both}.seen .now-side>:nth-child(3){animation-delay:.22s}.seen .now-side>:nth-child(n+4){animation-delay:.44s}.seen .next-side>:not(h3){animation-delay:.6s}}@keyframes turn{from{opacity:0;translate:0 10px}}
+@media(max-height:760px) and (min-width:761px){.short{-webkit-line-clamp:2}}
+@media(max-width:760px){.compare{grid-template-columns:minmax(0,1fr)}.arrow{rotate:90deg;margin-block:8px;justify-self:center}}
+.dots{display:flex;gap:5px;padding:12px clamp(12px,4vw,40px);background:var(--bg);align-items:center;height:34px}.dots i{flex:1;max-width:none;height:5px;border-radius:3px;background:light-dark(#d8d4df,#37323f);transition:background .2s,height .2s}.dots i.on{height:10px;border-radius:5px;background:light-dark(#1a1228,#f6f1ff)}.dots i[data-pick=accept]{background:light-dark(#2fae72,#8fe3b4)}.dots i[data-pick=reject]{background:light-dark(#e8635f,#ffaba6)}
+.nav{display:grid;grid-template-columns:minmax(48px,1fr) auto minmax(48px,1fr);align-items:center;gap:20px;padding:12px clamp(16px,4vw,40px);min-height:82px}
+.step{width:48px;min-height:48px;padding:0;border:0;display:grid;place-items:center;border-radius:50%;justify-self:end}.step:hover{background:light-dark(#efedf2,#2b2634)}.step::before{content:"";width:12px;height:12px;border:solid;border-width:3px 3px 0 0;transform:translateX(-2px) rotate(45deg)}.step.back{justify-self:start}.step.back::before{transform:translateX(2px) rotate(-135deg)}
+.main .choose{gap:14px}.onward,.copy{min-width:200px;min-height:58px;font-size:19px;background:light-dark(#1a1228,#f6f1ff);color:light-dark(#fff,#1a1228);border:0}.bar{justify-content:center;text-align:center}
+@media(max-width:760px){.nav{grid-template-columns:44px minmax(0,1fr) 44px;padding-inline:10px;gap:8px}.step{width:44px}.main{display:flex;justify-content:center}.main .choose{gap:8px;width:100%}.main .choose button{flex:1;min-width:0;padding-inline:6px;gap:8px;font-size:17px}}
+.next-side.live>*{animation:none!important;opacity:1!important}/* A quiet pencil in the corner: out of the flow, so the suggestion stays centred. */
+.next-side{position:relative}.next-side>.suggest{position:absolute;top:6px;right:6px;width:44px;height:44px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:rgb(255 255 255/.6);transition:color .15s,background .15s}.suggest::before{content:"";width:19px;height:19px;background:currentColor;clip-path:polygon(0 100%,0 76%,58% 18%,82% 42%,24% 100%,66% 10%,76% 0,100% 24%,90% 34%,66% 10%,24% 100%)}.next-side>.suggest:hover,.next-side>.suggest:focus-visible{color:#fff;background:rgb(255 255 255/.12)}
+.next-side textarea{flex:1;width:100%;min-height:150px;margin:0;padding:14px 18px;border:0;border-radius:14px;resize:none;font:inherit;font-size:19px;line-height:1.4;background:#fff;color:#1a1228}.next-side textarea::placeholder{color:#6b6478}.next-side textarea:focus-visible{outline:3px solid #ffc93c;outline-offset:0}.paper.idea{background:#ffc93c;overflow-wrap:anywhere}
+.choose .mine{--c:#ffc93c}.choose .plain{--c:light-dark(#e9e6ee,#322d3c);color:light-dark(#1a1228,#f5f2fb)}.choose button:disabled{opacity:.45;cursor:default;filter:none}.mine.done{cursor:default}.mine i::before{content:"";position:absolute;left:5px;top:-2px;width:8px;height:15px;border:solid;border-width:0 4px 4px 0;rotate:42deg}
+.dots i[data-pick=change]{background:light-dark(#e0a400,#ffc93c)}.said{white-space:pre-wrap;overflow-wrap:anywhere;max-height:34vh;overflow:auto}
+.tile:has(.idea,textarea) details{display:none}
+/* Copy: a quiet icon on the text, and one clear "it worked" on the text and the button together. */
+.bar{position:relative;flex-direction:column;align-items:stretch;justify-content:start;text-align:left;gap:8px;padding:16px 64px 18px 24px;transition:background .2s}.bar .hint{font-weight:600}.bar .said{text-align:left;font-size:17px;line-height:1.5;max-height:6.2em}
+/* The review list: what was decided, in one glance, with a way back to each. */
+.card.end{--deep:#14101c;--card:light-dark(#f3f0f8,var(--deep))}.card.end>div{max-width:820px;gap:18px}.end .bar{background:light-dark(#1a1228,#262031)}
+.review{list-style:none;margin:0;padding:0;border-radius:18px;background:light-dark(#fff,rgb(255 255 255/.06));overflow:hidden}.review li{display:grid;grid-template-columns:26px minmax(0,1fr) auto 88px;align-items:center;gap:14px;min-height:56px;margin:0;padding:5px 10px 5px 20px}.review li+li{border-top:1px solid light-dark(#e6e1ee,rgb(255 255 255/.09))}
+.review b{font-size:19px;line-height:1.3}.review p{max-width:none;font-size:16px;line-height:1.35;opacity:.8;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}.status{font-size:17px;opacity:.85;white-space:nowrap}
+.review button{min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;font-size:17px;font-weight:600;text-decoration:underline;text-underline-offset:4px}.review button:hover{background:light-dark(#efedf2,rgb(255 255 255/.1))}
+.review i{position:relative;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px light-dark(#a59db3,#6d667a);color:#1a1228}.review [data-pick=accept] i{background:#8fe3b4;box-shadow:none}.review [data-pick=reject] i{background:#ffaba6;box-shadow:none}.review [data-pick=change] i{background:#ffc93c;box-shadow:none}
+.review :is([data-pick=accept],[data-pick=change]) i::before{content:"";position:absolute;left:9px;top:5px;width:6px;height:11px;border:solid;border-width:0 3px 3px 0;rotate:42deg}.review [data-pick=reject] i::before,.review [data-pick=reject] i::after{content:"";position:absolute;left:11.5px;top:6px;width:3px;height:14px;background:currentColor;rotate:45deg}.review [data-pick=reject] i::after{rotate:-45deg}
+.more{display:flex;flex-wrap:wrap;gap:0 28px;align-items:start}.more details[open]{flex-basis:100%}
+@media(max-width:760px){.review li{grid-template-columns:26px minmax(0,1fr) auto;gap:0 12px;padding:8px 6px 8px 14px}.review i{grid-row:1/3}.review li>div{grid-area:1/2}.status{grid-area:2/2;font-size:16px}.review button{grid-area:1/3/3/4}}
+.copy-mini{position:absolute;top:8px;right:8px;width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:rgb(255 255 255/.75)}.copy-mini[hidden]{display:none}.copy-mini:hover,.copy-mini:focus-visible{color:#fff;background:rgb(255 255 255/.12)}
+.copy{display:inline-flex;align-items:center;justify-content:center;gap:12px;transition:background .2s}.copy[hidden]{display:none}.copy-icon{position:relative;flex:none;width:20px;height:20px}.copy-icon::before,.copy-icon::after{content:"";position:absolute;box-sizing:border-box;width:13px;height:14px;border:2px solid;border-radius:3px}.copy-icon::before{left:1px;top:1px;clip-path:polygon(0 0,100% 0,100% 3px,4px 3px,4px 100%,0 100%)}.copy-icon::after{right:1px;bottom:0}
+.copied .copy-icon::before{display:none}.copied .copy-icon::after{left:6px;top:0;right:auto;bottom:auto;width:8px;height:15px;border-width:0 4px 4px 0;border-radius:0;rotate:42deg}.copied .copy-icon{animation:stamp .3s cubic-bezier(.2,1.6,.4,1)}
+.nav .copy.copied,.bar.copied{background:#8fe3b4;color:#1a1228}.bar.copied :is(.said,.hint,.copy-mini){color:#1a1228}
+@media(prefers-reduced-motion:reduce){.copied .copy-icon{animation:none}}
+@media(max-height:760px) and (min-width:761px){.card.end{padding-block:10px}.card.end>div{gap:10px}.end h2{font-size:32px}.review li{min-height:46px;padding-block:1px}.review b{font-size:18px}.end .bar{padding-block:10px 12px;gap:4px}.bar .said{font-size:16px;line-height:1.4}.copy-mini{top:4px}}
+.dust{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}.choose .gone{visibility:hidden}
+.top{display:flex;align-items:center;background:var(--bg);padding-left:clamp(12px,4vw,40px)}.top b{flex:none;font-size:15px;line-height:1;padding:5px 10px;border-radius:8px;background:#ffc93c;color:#1a1228}.top .dots{flex:1;padding-left:16px}
+</style>
+</head>
+<body>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const V = JSON.parse(document.getElementById('data').textContent);
+document.documentElement.lang = V.language || 'en';
+const $ = s => document.querySelector(s);
+const h = (tag, props, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : v !== false && v != null && e.setAttribute(k, v === true ? '' : v);
+  e.append(...kids.flat(9).filter(x => x != null && x !== false && x !== ''));
+  return e;
+};
+const day = d => new Date(d + 'T12:00').toLocaleDateString(V.language, { day: 'numeric', month: 'short' });
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+// Words in the rewrite that were not in the original, in order (longest common subsequence).
+function added(from, to) {
+  const a = from.split(/\s+/), b = to.split(/\s+/), n = w => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const t = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) t[i][j] = n(a[i]) === n(b[j]) ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (j < b.length) {
+    const same = i < a.length && n(a[i]) === n(b[j]);
+    if (!same && i < a.length && t[i + 1][j] >= t[i][j + 1]) { i++; continue; }
+    const last = out.at(-1); if (last && last[0] === !same) last[1].push(b[j]); else out.push([!same, [b[j]]]);
+    if (same) i++; j++;
+  }
+  // One shared word between two new runs is noise, and so is a new run of one or two words.
+  for (let k = 1; k < out.length - 1; k++) if (!out[k][0] && out[k][1].length < 2) out.splice(k - 1, 3, [true, [...out[k - 1][1], ...out[k][1], ...out[k + 1][1]]]), k--;
+  for (const r of out) if (r[1].length < 3) r[0] = false;
+  return out.flatMap(([isNew, w], k) => [k ? ' ' : '', isNew ? h('mark', {}, w.join(' ')) : w.join(' ')]);
+}
+const picks = new Map();
+const choose = (no, v) => { picks.get(no) === v ? picks.delete(no) : picks.set(no, v); sync(); burst(no, v); advance(picks.has(no) ? no : null); };
+const buttons = x => h('div', { class: 'choose', role: 'group', 'aria-label': `Your choice for ${x.title || x.name}` },
+  ['reject', 'accept'].map(v => h('button', { type: 'button', class: v, 'data-no': x.no, 'data-v': v, 'aria-pressed': 'false', 'aria-label': v === 'accept' ? 'Accept' : 'Reject', onclick: () => choose(x.no, v) }, h('i', { 'aria-hidden': true }), h('span', {}, v === 'accept' ? 'Accept' : 'Reject'))));
+const said = () => ['accept', 'reject'].map(v => [v, [...picks].filter(p => p[1] === v).map(p => p[0]).sort((a, b) => a - b)]).filter(p => p[1].length).map(([v, n]) => `${v} ${n.join(' ')}`).concat(picks.size ? 'report ' + V.code : []).join(', ')
+  + [...picks].filter(p => p[1] === 'change').sort((a, b) => a[0] - b[0]).map(([no]) => `\nchange ${no}: ${ideas.get(no)}`).join('');
+const out = h('output', { class: 'said' });
+// Two places to copy from, one answer: both turn green with a tick, and so does the text itself.
+let calm; const copyAll = async () => {
+  const t = said(); if (!t) return; let ok = true;
+  try { await navigator.clipboard.writeText(t); } catch {
+    const r = document.createRange(); r.selectNodeContents(out); getSelection().removeAllRanges(); getSelection().addRange(r);
+    try { ok = document.execCommand('copy'); } catch { ok = false; } if (ok) getSelection().removeAllRanges();
+  }
+  clearTimeout(calm); showCopy(ok ? 'Copied' : 'Press copy keys', ok); calm = setTimeout(showCopy, 2500);
+};
+const copyIcon = () => h('i', { class: 'copy-icon', 'aria-hidden': true }), copyText = h('span', { 'aria-live': 'polite' }, 'Copy my choices');
+const copy = h('button', { type: 'button', class: 'copy', onclick: copyAll }, copyIcon(), copyText), copyMini = h('button', { type: 'button', class: 'copy-mini', title: 'Copy', 'aria-label': 'Copy my choices', onclick: copyAll }, copyIcon());
+const bar = h('div', { class: 'bar' }, h('span', { class: 'hint' }), out, copyMini);
+const showCopy = (text = 'Copy my choices', ok = false) => { copyText.textContent = text; for (const e of [copy, bar]) e.classList.toggle('copied', ok); };
+function sync() {
+  for (const b of document.querySelectorAll('.choose button[data-v]')) { const on = picks.get(+b.dataset.no) === b.dataset.v; b.setAttribute('aria-pressed', String(on)); b.querySelector('span').textContent = (b.dataset.v === 'accept' ? 'Accept' : 'Reject') + (on ? 'ed' : ''); }
+  const t = said(); out.textContent = t; copy.hidden = copyMini.hidden = !t; clearTimeout(calm); showCopy(); bar.classList.toggle('ready', !!t);
+  bar.querySelector('.hint').textContent = t ? V.demo ? 'Example only. Your own report gives you text that works in Claude Code.' : 'Paste this in Claude Code' : 'Nothing chosen yet. Choose on any line above.';
+  document.dispatchEvent(new Event('picks'));
+}
+const M = V.meta;
+const scope = `${M.promptsRead === M.prompts ? plural(M.prompts, 'prompt', 'prompts') : `${M.promptsRead} of your ${M.prompts} prompts`} from ${plural(M.sessionsRead, 'session', 'sessions')}, ${M.from ? day(M.from) + ' to ' + day(M.to) : ''}`;
+const about = () => h('details', { class: 'about' }, h('summary', {}, 'How this report was made'),
+  h('p', {}, `Claude read ${scope}, and chose what to show. A script filled in every quote, date and count from your saved sessions, and removed anything without enough evidence.`),
+  V.rework.some(r => r.cause === 'unclear') && h('p', {}, plural(V.rework.filter(r => r.cause === 'unclear').length, 'other moment', 'other moments') + ' took extra rounds with no clear cause, so there is no advice for it.'),
+  h('p', {}, 'The advice is Claude’s reading and can be wrong. Reject anything that does not ring true.'),
+  M.unreadableRows > 0 && h('p', {}, `${M.unreadableRows} saved lines could not be read.`));
+const kept = (V.earlier || []).filter(e => e.status === 'accept');
+const since = () => kept.length ? h('section', {}, h('h3', {}, 'Since last time'), h('ul', {}, kept.map(e => h('li', {}, e.kind === 'skill' && e.usesSince != null ? `${e.name}: used ${plural(e.usesSince, 'time', 'times')}${e.usesSince ? '' : '. Consider removing it.'}` : e.habit || e.title)))) : null;
+if (V.summary.length > 120) document.body.classList.add('long');
+const ordered = [...V.items].sort((a, b) => (b.no === V.firstNo) - (a.no === V.firstNo) || a.no - b.no);
+const nothing = () => h('p', { class: 'why' }, 'Not enough history yet to suggest a change. Keep working as usual, then run this again in a few weeks, or include all your projects.');
+// Each card shows the conversation as it went, beside how it goes with the change.
+const arrow = () => h('span', { class: 'arrow', 'aria-hidden': true });
+const compare = (now, next) => h('div', { class: 'compare' }, h('div', { class: 'now-side' }, h('h3', {}, now[0]), now[1]), arrow(), h('div', { class: 'next-side' }, h('h3', {}, next[0]), next[1]));
+const lines = () => h('span', { class: 'lines', 'aria-hidden': true }, h('i'), h('i'));
+const said1 = (cls, ...say) => h('div', { class: 'speech ' + cls }, say);
+const typed = id => { const t = V.quotes[id]?.text; return t ? h('p', { class: 'short' }, t.replace(/\[Image #\d+\]\s*/g, '') || 'A screenshot') : lines(); };
+const you = id => said1('you', typed(id));
+const chips = list => h('span', { class: 'adds' }, (list?.length ? list : ['The missing detail']).map(c => h('b', { class: 'chip' }, '+ ' + c)));
+const stack = ids => ids.slice(0, 3).map(you);
+const replay = r => [you(r.prompt), said1('claude', r.cause === 'gap' ? 'Claude had to guess' : 'Claude missed it'), you(r.correction)];
+const picture = x => {
+  if (x.kind === 'rule') return compare(['You keep asking', stack(x.evidence)], ['Claude already knows', h('p', { class: 'paper' }, x.text)]);
+  if (x.kind === 'skill') return compare(['You keep typing it out', stack(x.evidence)], [x.improves ? 'Your skill covers it' : 'You type one command', h('div', { class: 'does' }, h('b', { class: 'cmd' }, x.improves || '/' + x.name), h('p', {}, x.description))]);
+  // Only a pair the script checked is shown as a conversation. Otherwise the prompts stand alone.
+  const r = V.rework.find(r => r.cause === 'gap' && x.evidence.includes(r.prompt));
+  return compare([r ? 'What happened' : 'What you typed', r ? replay(r) : stack(x.evidence)], ['Next time', said1('you', typed(r ? r.prompt : x.evidence[0]), chips(x.chips))]);
+};
+// The answer panel can be swapped for the person's own idea, written in place.
+const ideas = new Map(), drafts = new Map(), panels = new Map();
+const propose = (x, pic) => {
+  const side = pic.querySelector('.next-side'), original = [...side.childNodes], link = (text, click) => h('button', { type: 'button', class: 'suggest', title: text, 'aria-label': text, onclick: click });
+  const box = h('textarea', { rows: 4, maxlength: 600, 'aria-label': `Your idea instead of: ${x.title}`, placeholder: 'What should happen instead?', oninput: () => { drafts.set(x.no, box.value); draw(); }, onkeydown: e => { if (e.key === 'Escape') cancel(x.no); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) save(x.no); } });
+  panels.set(x.no, live => {
+    if (live) side.classList.add('live');
+    if (drafts.has(x.no)) { if (!box.isConnected) { box.value = drafts.get(x.no); side.replaceChildren(h('h3', {}, 'Your idea instead'), box); box.focus(); } }
+    else if (ideas.has(x.no)) side.replaceChildren(h('h3', {}, 'Your idea'), h('p', { class: 'paper idea' }, ideas.get(x.no)), link('Edit my idea', () => edit(x.no)));
+    else side.replaceChildren(...original, link('Suggest something else', () => edit(x.no)));
+  });
+  panels.get(x.no)(false); return pic;
+};
+const edit = no => { drafts.set(no, ideas.get(no) || ''); panels.get(no)(true); draw(); };
+const cancel = no => { drafts.delete(no); panels.get(no)(true); draw(); };
+const save = (no, stay) => {
+  const t = (drafts.get(no) || '').replace(/\s+/g, ' ').trim(); if (!t) return;
+  drafts.delete(no); ideas.set(no, t); picks.set(no, 'change'); panels.get(no)(true); draw(); sync(); if (!stay) { burst(no, 'change'); advance(no); }
+};
+const undo = no => { settle(); ideas.delete(no); picks.delete(no); panels.get(no)(true); draw(); sync(); advance(null); };
+// A new command is a file on the person's computer, so its full text stays one tap away.
+const tile = (x, tag) => h('article', { class: 'tile' }, h(tag, {}, x.title), propose(x, picture(x)),
+  x.kind === 'skill' && h('details', { class: 'foot' }, h('summary', {}, x.improves ? 'Read the steps to add' : 'Read the whole skill'), h('pre', { tabindex: 0 }, x.file || x.steps.map((s, i) => `${i + 1}. ${s}`).join('\n'))));
+const good = () => h('ul', { class: 'good' }, V.works.map(w => h('li', {}, w.title)));
+const card = (cls, name, ...k) => h('section', { class: 'card ' + cls, 'aria-label': name, tabindex: 0 }, h('div', {}, k));
+const gaps = V.rework.filter(r => r.cause === 'gap').slice(0, 3), misses = V.rework.filter(r => r.cause === 'claude').slice(0, 1);
+const look = r => {
+  const gap = r.cause === 'gap', p = V.quotes[r.prompt]?.text;
+  return h('article', { class: 'tile' }, h('h2', {}, gap ? 'Claude needed one more detail' : 'This one was on Claude'),
+    compare(['What happened', replay(r)], !gap ? ['Your part', h('p', { class: 'fine' }, 'Your wording was fine')]
+      : ['What would have saved a round', p && r.rewrite ? said1('you', h('p', {}, added(p, r.rewrite))) : said1('you', lines(), chips(r.chip && [r.chip]))]));
+};
+// The last card lists every decision with a way to change it, then the one thing left to do.
+const review = h('ul', { class: 'review' }), STATUS = { accept: 'Accepted', reject: 'Rejected', change: 'Your idea' };
+const list = () => review.replaceChildren(...ordered.map((x, i) => {
+  const v = picks.get(x.no) || '', act = v ? 'Change' : 'Choose';
+  return h('li', { 'data-pick': v }, h('i', { 'aria-hidden': true }), h('div', {}, h('b', {}, `${x.no}. ${x.title}`), v === 'change' && h('p', {}, ideas.get(x.no))), h('span', { class: 'status' }, STATUS[v] || 'Not decided'),
+    h('button', { type: 'button', 'aria-label': `${act}: ${x.title}`, onclick: () => { fix = i; go(i, true); } }, act));
+}));
+let fix = null;
+const cards = [...(ordered.length ? ordered.map((x, i) => card(x.kind, x.title, tile(x, i ? 'h2' : 'h1'))) : [card('intro', 'Summary', nothing())]),
+  ...gaps.map(r => card('fixes', 'Claude needed one more detail', look(r))), ...misses.map(r => card('miss', 'This one was on Claude', look(r))),
+  card('end', 'Your choices', V.items.length ? [h('h2', {}, 'Review your choices'), review, bar] : null, h('div', { class: 'more' }, V.works.length ? h('details', { class: 'about' }, h('summary', {}, 'What already works'), good()) : null, about()), since())].filter(Boolean);
+const deck = h('main', { class: 'deck' }, cards), dots = h('div', { class: 'dots', 'aria-hidden': true }, cards.map(() => h('i'))); let at = 0;
+const go = (i, jump) => cards[Math.max(0, Math.min(cards.length - 1, i))].scrollIntoView({ behavior: jump ? 'instant' : matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
+// After a choice, show it for a moment, then move on. Undoing a choice stays put, and so does moving by hand first.
+let moving; const advance = no => {
+  clearTimeout(moving); if (no == null) return; const from = ordered.findIndex(x => x.no === no);
+  moving = setTimeout(() => { if (at !== from) return; const to = fix === from ? cards.length - 1 : from + 1; go(to, fix === from); cards[to].focus({ preventScroll: true }); }, dust ? 950 : 700);
+};
+const prev = h('button', { type: 'button', class: 'step back', 'aria-label': 'Back', onclick: () => go(at - 1) }), next = h('button', { type: 'button', class: 'step', 'aria-label': 'Next, decide later', onclick: () => go(at + 1) });
+// The middle of the bar always holds the main action for the card on screen: decide, or carry on.
+const main = h('div', { class: 'main' }), choices = ordered.map(buttons), onward = h('button', { type: 'button', class: 'onward', onclick: () => go(at + 1) }, 'Next'); let shown = -1;
+const pair = (a, b) => h('div', { class: 'choose', role: 'group', 'aria-label': 'Your idea' }, a, b);
+const plain = (text, click, off) => h('button', { type: 'button', class: 'plain', onclick: click, disabled: off }, text);
+const draw = () => {
+  const x = ordered[at], last = at === cards.length - 1;
+  main.replaceChildren(!x ? last ? copy : onward
+    : drafts.has(x.no) ? pair(plain('Cancel', () => cancel(x.no)), h('button', { type: 'button', class: 'mine', disabled: !drafts.get(x.no).trim(), onclick: () => save(x.no) }, 'Use my idea'))
+    : ideas.has(x.no) ? pair(plain('Undo', () => undo(x.no)), h('button', { type: 'button', class: 'mine done', 'aria-disabled': true }, h('i', { 'aria-hidden': true }), h('span', {}, 'Your idea')))
+    : choices[at]);
+  next.style.visibility = x ? '' : 'hidden'; prev.style.visibility = at ? '' : 'hidden';
+};
+// Moving on with words in the box keeps them, so nothing typed is lost.
+// The button not picked turns to dust, blowing away from the one that was. Both are back on the next card.
+let dust = null;
+const settle = () => { dust?.(); dust = null; };
+const burst = (no, v) => {
+  settle(); const box = main.querySelector('.choose');
+  if (picks.get(no) !== v || !box || ordered[at]?.no !== no || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const [win, lose, text] = { accept: ['.accept', '.reject', '✕  Reject'], reject: ['.reject', '.accept', '✓  Accept'], change: ['.mine', '.plain', 'Cancel'] }[v].map((s, i) => i < 2 ? box.querySelector(s) : s);
+  const r = lose.getBoundingClientRect(), q = win.getBoundingClientRect(), all = box.getBoundingClientRect(), way = r.left < q.left ? -1 : 1, look = getComputedStyle(lose);
+  // Draw the losing button once, then cut that picture into grains.
+  const W = Math.round(r.width), H = Math.round(r.height), g = h('canvas', { width: W, height: H }).getContext('2d', { willReadFrequently: true }), S = 2;
+  g.fillStyle = { accept: '#ffaba6', reject: '#8fe3b4' }[v] || look.backgroundColor; g.beginPath(); g.roundRect(0, 0, W, H, 16); g.fill();
+  g.fillStyle = v === 'change' ? look.color : '#1a1228'; g.font = look.font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W / 2, H / 2);
+  const px = g.getImageData(0, 0, W, H).data, bits = [], rnd = (a, b) => a + Math.random() * (b - a);
+  for (let y = 1; y < H; y += S) for (let x = 1; x < W; x += S) {
+    const i = (y * W + x) * 4; if (px[i + 3] < 128) continue;
+    bits.push({ x: r.left + x, y: r.top + y, c: `rgb(${px[i]} ${px[i + 1]} ${px[i + 2]})`, vx: way * rnd(30, 260), vy: rnd(-260, -20), wait: 60 + (way > 0 ? x : W - x) / W * 330 + rnd(0, 90), life: rnd(.35, .75), sway: rnd(0, 6) });
+  }
+  const d = Math.min(2, devicePixelRatio || 1), cv = h('canvas', { class: 'dust', 'aria-hidden': true, width: innerWidth * d, height: innerHeight * d }), k = cv.getContext('2d'); k.scale(d, d);
+  document.body.append(cv); lose.classList.add('gone');
+  const move = win.animate([{ transform: 'none' }, { transform: 'none', offset: .3 }, { transform: `translateX(${all.left + all.width / 2 - q.left - q.width / 2}px) scale(1.08)` }], { duration: 560, easing: 'ease-out', fill: 'forwards' });
+  let frame; const t0 = performance.now(), paint = now => {
+    const t = now - t0; let live = false; k.clearRect(0, 0, innerWidth, innerHeight);
+    for (const b of bits) {
+      const e = Math.max(0, t - b.wait) / 1000; if (e > b.life) continue; live = true;
+      k.globalAlpha = 1 - (e / b.life) ** 2; k.fillStyle = e && v === 'change' ? '#b3a9c4' : b.c; k.fillRect(b.x + b.vx * e + Math.sin(e * 9 + b.sway) * 14 * e - 1, b.y + b.vy * e - 60 * e * e - 1, S + .5, S + .5);
+    }
+    if (live) frame = requestAnimationFrame(paint); else cv.remove();
+  };
+  paint(t0); dust = () => { cancelAnimationFrame(frame); cv.remove(); move.cancel(); lose.classList.remove('gone'); };
+};
+const act = () => { if (shown === at) return; const back = dust; settle(); if (at !== fix) fix = null; const left = ordered[shown]; shown = at; if (left && drafts.has(left.no)) drafts.get(left.no).trim() ? save(left.no, true) : cancel(left.no); draw(); sync();
+  if (back && choices[at]) [...choices[at].children].forEach((b, i) => b.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .65 }, { transform: 'none' }], { duration: 380, delay: i * 80, easing: 'ease-out', fill: 'backwards' })); };
+// The strip at the top shows what was decided on each card.
+document.addEventListener('picks', () => ordered.forEach((x, i) => { dots.children[i].dataset.pick = picks.get(x.no) || ''; }));
+document.addEventListener('picks', list);
+const mark = () => { at = Math.round(deck.scrollLeft / deck.clientWidth); cards[at].classList.add('seen'); [...dots.children].forEach((d, i) => d.classList.toggle('on', i === at)); act(); };
+deck.addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark);
+addEventListener('keydown', e => { if (e.target.tagName === 'TEXTAREA') return; if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); } });
+document.body.append(V.demo ? h('div', { class: 'top' }, h('b', {}, 'Example, made-up content'), dots) : dots, deck, h('nav', { class: 'nav', 'aria-label': 'Cards' }, prev, main, next)); sync(); mark();
+}
+</script>
+</body>
+</html>

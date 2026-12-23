@@ -1,0 +1,8 @@
+{
+  "name": "hindsight-coach",
+  "version": "0.1.0",
+  "description": "Looks back over your own Claude Code sessions and shows the one change worth making next: a rule, a habit or a skill, each with the prompts that prove it.",
+  "author": { "name": "Gagan Deep Singh" },
+  "license": "MIT",
+  "keywords": ["retrospective", "prompting", "learning", "skills"]
+}
