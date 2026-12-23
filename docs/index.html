@@ -1,35 +1,228 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hindsight coach</title>
-<meta name="description" content="See what you keep repeating to Claude Code, and fix it once.">
-<meta property="og:title" content="Hindsight coach">
-<meta property="og:description" content="See what you keep repeating to Claude Code, and fix it once.">
-<meta property="og:image" content="https://shurutech.github.io/hindsight-coach/poster.jpg">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hindsight coach: say it once to Claude Code</title>
+<meta name="description" content="A free Claude Code plugin that finds what you keep repeating in your past chats and turns it into rules Claude remembers.">
+<link rel="canonical" href="https://shurutech.github.io/hindsight-coach/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#14101c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hindsight coach">
+<meta property="og:url" content="https://shurutech.github.io/hindsight-coach/">
+<meta property="og:title" content="Hindsight coach: say it once to Claude Code">
+<meta property="og:description" content="A free Claude Code plugin that finds what you keep repeating in your past chats and turns it into rules Claude remembers.">
+<meta property="og:image" content="https://shurutech.github.io/hindsight-coach/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A green message, run the tests first, with a tick and the words Claude remembers this, in front of a blurred pile of other messages">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hindsight coach: say it once to Claude Code">
+<meta name="twitter:description" content="A free Claude Code plugin that finds what you keep repeating in your past chats and turns it into rules Claude remembers.">
+<meta name="twitter:image" content="https://shurutech.github.io/hindsight-coach/og.png">
+<meta name="twitter:image:alt" content="A green message, run the tests first, with a tick and the words Claude remembers this, in front of a blurred pile of other messages">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=JetBrains+Mono:wght@600&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/","matter":"https://cdn.jsdelivr.net/npm/matter-js@0.20.0/+esm"}}</script>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box;margin:0}
-body{background:#14101c;color:#f6f1ff;font:600 20px/1.5 Nunito,"Trebuchet MS","Segoe UI",sans-serif;padding:clamp(20px,4vw,48px) 20px}
-main{max-width:960px;margin:auto;display:grid;gap:24px;justify-items:center;text-align:center}
-h1{font-size:clamp(34px,6vw,60px);line-height:1.1;letter-spacing:-.02em}
-video{width:100%;height:auto;aspect-ratio:16/9;border-radius:18px;background:#1d1828;border:2px solid #3b3547}
-nav{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
-a.b{min-height:58px;padding:14px 26px;border-radius:16px;background:#8fe3b4;color:#1a1228;text-decoration:none}a.b+a.b{background:#f6f1ff}a.b:hover{filter:brightness(1.07)}
-:focus-visible{outline:3px solid #ffc93c;outline-offset:3px}
-pre{max-width:100%;overflow-x:auto;text-align:left;background:#262031;color:#ffc93c;border-radius:16px;padding:18px 22px;font:600 16px/1.7 ui-monospace,Menlo,Consolas,monospace}
-small{font-size:16px;color:#bdb6ca}
-</style>
-</head>
-<body>
-<main>
-<h1>Hindsight coach</h1>
-<p>See what you keep repeating to Claude Code, and fix it once.</p>
-<video poster="poster.jpg" controls playsinline preload="metadata" aria-label="A 42 second film with a voice, music and optional captions. You ask Claude to run the tests on Monday, Thursday and Tuesday, and every new chat forgets. One command reads your old chats and finds the repeat. A report suggests a rule, you accept it, and every new chat in that project starts with it."><source src="demo.mp4" type="video/mp4"><track default kind="captions" src="captions.vtt" srclang="en" label="English"></video>
-<nav><a class="b" href="example.html">Try the example</a><a class="b" href="https://github.com/shurutech/hindsight-coach">View on GitHub</a></nav>
-<pre tabindex="0">claude plugin marketplace add shurutech/hindsight-coach
-claude plugin install hindsight-coach@hindsight-coach</pre>
-<small>The terminal and the report are a real run on a made-up project, sped up. The other scenes are illustrations. Your report is saved only on your computer; writing it sends your past prompts to your AI provider, under your own account. Captions are in the player menu. Music: <a style="color:inherit" href="https://opengameart.org/content/rhythm-factory">Rhythm Factory</a> by Zane Little Music (CC0).</small>
-</main>
-</body>
-</html>
+:root{color-scheme:dark;--bg:#14101c;--ink:#f6f1ff;--dim:#bdb3cf;--card:#211b2d;--line:#3b3547;--y:#ffc93c;--g:#8fe3b4;--o:#ff9d7a;--b:#9ad0ff;--k:#1a1228}
+*{box-sizing:border-box;min-width:0;margin:0}html{scroll-behavior:smooth}html{background:var(--bg)}body{color:var(--ink);font:600 18px/1.5 Nunito,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.02;letter-spacing:-.03em;text-wrap:balance}h2{font-size:clamp(36px,5vw,64px)}a{color:inherit}
+button,.btn{font:inherit;font-weight:800;border:0;border-radius:18px;min-height:52px;padding:12px 24px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:var(--k)}.btn.y{background:var(--y)}button:hover,.btn:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+.hero{position:relative;height:100svh;min-height:600px;overflow:clip}#c{position:fixed;inset:0;width:100%;height:100lvh;z-index:-1;pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#14101cf5 23%,#14101c00 35%)}.copy{z-index:2;position:absolute;left:clamp(20px,6vw,96px);top:50%;translate:0 -50%;width:min(360px,34vw);display:grid;gap:16px;pointer-events:none}.copy>*{pointer-events:auto}.copy h1{font-size:clamp(52px,5.2vw,76px);line-height:.95;letter-spacing:-.05em}.copy p{font-size:19px;color:var(--dim)}.row{display:flex;flex-wrap:wrap;gap:12px}
+.ln{display:block;padding-left:1.6em;text-indent:-1.6em}.ln+.ln{margin-top:6px}.ln::before{content:"$";opacity:.55;display:inline-block;width:1.6em;text-indent:0}.ln.in::before{content:"›"}.f small{display:block;font-size:14px;opacity:.72;line-height:1.3}
+.i{width:1.3em;height:1.3em;flex:none}.pill{justify-content:flex-start;gap:12px;width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 18px}.pill code{font:600 14px "JetBrains Mono",monospace;flex:1;text-align:left}.pill .i:first-child{color:var(--y)}.pill.ok{background:var(--g);color:var(--k);border-color:var(--g)}.pill.ok .i:first-child{color:inherit}.copy .row{gap:4px 24px;font-size:16px;font-weight:800}.copy .row a{display:flex;align-items:center;gap:8px;min-height:44px;text-decoration:none}.copy .row a:hover{text-decoration:underline}
+.steps li>.i,.two .i{width:44px;height:44px;color:var(--y)}.two .i{color:var(--b)}.steps h3 span{color:var(--y);margin-right:.35em}.f h3{display:flex;align-items:center;gap:14px}.f h3 .i{width:1.2em;height:1.2em;rotate:none}.cmd button{gap:7px}
+.cmd{position:relative;display:grid}.cmd pre{padding-right:102px;min-height:60px;align-content:center}.cmd button{position:absolute;right:8px;top:8px;min-height:44px;width:86px;padding:4px 8px;font-size:15px;border-radius:12px}.cmd button.ok{background:var(--g)}.steps .cmd pre{padding-right:16px}.steps li{grid-template-rows:auto auto auto 1fr}.steps .cmd{align-content:start;grid-template-rows:minmax(84px,auto) auto}.steps .cmd button{position:static;width:100%;margin-top:8px}
+
+section{padding:clamp(48px,6vw,88px) clamp(20px,6vw,96px);display:grid;gap:32px;max-width:1440px;margin:auto}
+video{width:100%;aspect-ratio:16/9;border-radius:28px;background:#000;display:block;box-shadow:0 30px 90px #000a}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;list-style:none;padding:0}.steps li{background:var(--card);border-radius:28px;padding:28px;display:grid;gap:14px;align-content:start}.steps h3{font-size:30px}.steps b{font-size:64px;line-height:1;font-weight:900;color:var(--y)}.steps p{color:var(--dim)}
+pre span span{white-space:nowrap}pre{font:600 12px/1.8 "JetBrains Mono",monospace;background:#0c0912;color:var(--y);border-radius:16px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.finds{display:grid;gap:14px}.f{display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;gap:12px;border-radius:30px;padding:clamp(18px,3vw,34px);color:var(--k)}.f h3{grid-column:1/-1;font-size:clamp(24px,3vw,36px)}.f p{border-radius:24px 24px 24px 6px;background:var(--k);color:#fff;padding:18px 22px;font-weight:800;font-size:clamp(17px,1.7vw,22px)}.f p:first-of-type{background:#fff;color:var(--k);border-radius:24px 24px 6px 24px}.f svg{width:44px;justify-self:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}section h2{position:relative;isolation:isolate;width:max-content;max-width:100%}section h2::before{content:"";position:absolute;inset:-20px -20px;z-index:-1;background:var(--bg);filter:blur(22px)}
+.two div{background:var(--card);border-radius:28px;padding:28px;display:grid;gap:10px;align-content:start}.two h3{font-size:28px}.two p{color:var(--dim)}
+footer{padding:40px clamp(20px,6vw,96px) 70px;color:var(--dim);font-size:16px;display:flex;flex-wrap:wrap;gap:10px 28px;border-top:1px solid var(--line)}
+@media(max-width:1000px){.hero::after{background:linear-gradient(180deg,#14101cf2 34%,#14101c00 39%)}.hero{min-height:820px}.two{grid-template-columns:1fr}.copy{top:72px;right:20px;left:20px;width:auto;translate:none;gap:12px}.copy h1{font-size:56px}.f{grid-template-columns:1fr}.f svg{rotate:90deg;width:30px}}
+/* Everything that sits on the wall is a solid block: a lit top edge, an outline, a thick side and a deep shadow. */
+.steps li,.two div,.f,video,.pill{--side:#4d3f73;--rim:#7d6ea3;position:relative;z-index:1;box-shadow:inset 0 1.5px 0 #ffffff2e,0 0 0 1.5px var(--rim),0 10px 0 1.5px var(--side),0 34px 60px 6px #000c}
+.steps li,.two div{background:linear-gradient(180deg,#322845,#251d35)}
+.f{--rim:#ffffff59}.f:nth-child(1){--side:#b8860f}.f:nth-child(2){--side:#b85f40}.f:nth-child(3){--side:#4f8fc4}.f{box-shadow:inset 0 2px 0 #ffffff80,0 9px 0 var(--side),0 34px 60px 4px #000c}
+.f p{box-shadow:0 5px 0 #1a122838}.pill{box-shadow:inset 0 1.5px 0 #ffffff2e,0 0 0 1.5px var(--rim),0 5px 0 1.5px var(--side),0 18px 34px #000a;border-color:transparent}
+.steps pre{box-shadow:inset 0 3px 10px #000,0 1px 0 #ffffff1f}
+.cmd button{box-shadow:0 5px 0 #a99fc4;transition:transform .12s,box-shadow .12s}.cmd button.ok{box-shadow:0 5px 0 #4fa877}.cmd button:active{transform:translateY(4px);box-shadow:0 1px 0 #a99fc4}.pill{transition:transform .12s}.pill:active{transform:translateY(3px)}
+footer{background:var(--bg)}footer a{min-height:44px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}footer a:hover{text-decoration:underline;text-underline-offset:5px}.top .i,footer .i{width:20px;height:20px;flex:none}.fine{color:var(--dim);font-size:15px;max-width:760px;margin-top:6px;position:relative;isolation:isolate}.fine::before{content:"";position:absolute;inset:-12px -20px;z-index:-1;background:var(--bg);filter:blur(16px)}
+.top{background:linear-gradient(#14101cf5 45%,#14101c00);padding-bottom:26px!important;position:absolute;z-index:3;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(20px,6vw,96px);font-size:16px;font-weight:800}.top a{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}.top nav{display:flex;align-items:center;gap:26px}.top nav a:hover{text-decoration:underline;text-underline-offset:5px}.top .name{font-size:19px;font-weight:900;letter-spacing:-.02em}.top .gh{gap:9px;padding:0 16px;border-radius:14px;background:#322845;box-shadow:inset 0 1.5px 0 #ffffff2e,0 0 0 1.5px #7d6ea3,0 5px 0 1.5px #4d3f73}.top .gh:hover{text-decoration:none;filter:brightness(1.12)}
+@media(max-width:1000px){.top{padding:8px 20px 6px!important}}@media(max-width:380px){.top nav a:not(.gh) .i{display:none}}@media(max-width:800px){.top .wide{display:none}.top nav{gap:16px}.top .gh{width:44px;padding:0;justify-content:center}.top .gh span{display:none}}.steps,.two{gap:26px}.finds{gap:32px}.steps .cmd{align-content:stretch;grid-template-rows:1fr auto}.steps .cmd button{height:46px;margin-top:10px}.steps li,.two div{padding-bottom:32px}
+@media (prefers-reduced-motion:reduce){.cmd button,.pill{transition:none}}
+main{overflow-x:clip}@media(max-width:700px){video{border-radius:12px!important}}@media(max-width:380px){section{grid-template-columns:minmax(0,1fr)}section>*{min-width:0}h2{font-size:32px}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="term" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 7 5 5-5 5M13 18h6"/></symbol><symbol id="copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></symbol><symbol id="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol><symbol id="code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></symbol><symbol id="down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol><symbol id="loop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a7 7 0 0 1 12-4l3 3m0-5v5h-5M20 13a7 7 0 0 1-12 4l-3-3m0 5v-5h5"/></symbol><symbol id="bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 9-12h-6z"/></symbol><symbol id="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 20 1-4L16 5l3 3L8 19zM13.5 7.5l3 3"/></symbol><symbol id="lap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="10" rx="2"/><path d="M3 19h18"/></symbol><symbol id="send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4 3.5 10.5l6.5 3 3 6.5zM10 13.5 20 4"/></symbol></svg>
+<canvas id="c" aria-label="Animated 3D chat bubbles. The repeated ones come together into one rule."></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></symbol><symbol id="fork" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="5" r="2.2"/><circle cx="7" cy="19" r="2.2"/><circle cx="17" cy="8" r="2.2"/><path d="M7 7.2v9.6M17 10.2c0 4-6 3-10 5"/></symbol><symbol id="bug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM9 6 7 4M15 6l2-2M8 12H4M20 12h-4M8.500 17 5 20M15.500 17l3.500 3M12 11v8"/></symbol><symbol id="shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/></symbol><symbol id="heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z"/></symbol><symbol id="scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/></symbol><symbol id="steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h6v-6h6V8h6"/></symbol><symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol></svg>
+<header class="top"><a class="name" href="#top">Hindsight coach</a><nav aria-label="Main"><a class="wide" href="#use"><svg class="i" aria-hidden="true"><use href="#steps"/></svg>How it works</a><a class="wide" href="https://shurutech.github.io/hindsight-coach/example.html"><svg class="i" aria-hidden="true"><use href="#doc"/></svg>Sample report</a><a href="https://github.com/shurutech/hindsight-coach/blob/main/CONTRIBUTING.md"><svg class="i" aria-hidden="true"><use href="#fork"/></svg>Contribute</a><a class="gh" href="https://github.com/shurutech/hindsight-coach" aria-label="Hindsight coach on GitHub"><svg class="i" aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a></nav></header>
+<main id="top">
+<div class="hero">
+<div class="copy"><h1>Say it once.</h1><p>Turns what you keep repeating to Claude Code into rules it remembers.</p><button class="pill" type="button" aria-live="polite"><svg class="i" aria-hidden="true"><use href="#term"/></svg><code>Copy install commands</code><svg class="i" aria-hidden="true"><use href="#copy"/></svg></button><div class="row"><a href="#film" id="watch"><svg class="i" aria-hidden="true"><use href="#play"/></svg>Watch the film</a><a href="https://shurutech.github.io/hindsight-coach/example.html"><svg class="i" aria-hidden="true"><use href="#doc"/></svg>Sample report</a></div></div></div>
+<section data-light="#ffc93c" id="film"><h2>See it in 42 seconds</h2><video src="demo.mp4" poster="poster.jpg" controls playsinline preload="metadata"><track default kind="captions" src="captions.vtt" srclang="en" label="English"></video><p class="fine">The terminal and the report are a real run on a made-up project, sped up. The other scenes are illustrations. Music: <a href="https://opengameart.org/content/rhythm-factory">Rhythm Factory</a> by Zane Little Music (CC0).</p></section>
+<section data-light="#8f6bff" id="use"><h2>Three steps</h2><ol class="steps">
+<li><svg class="i" aria-hidden="true"><use href="#down"/></svg><h3><span>1</span>Install it</h3><p>Two lines in your terminal. You need Claude Code and Node 18.</p><pre>claude plugin marketplace add shurutech/hindsight-coach
+claude plugin install hindsight-coach@hindsight-coach</pre></li>
+<li><svg class="i" aria-hidden="true"><use href="#term"/></svg><h3><span>2</span>Run one command</h3><p>Inside Claude Code. It reads the last 30 days of this project and opens a report.</p><pre>/hindsight-coach:hindsight-coach</pre></li>
+<li><svg class="i" aria-hidden="true"><use href="#ok"/></svg><h3><span>3</span>Accept or reject</h3><p>Click through the cards, copy your choices, paste them back, for example:</p><pre data-eg>accept 1 3, reject 2</pre></li></ol></section>
+<section data-light="#ff9d7a"><h2>What it finds</h2><div class="finds"><div class="f" style="background:#ffc93c"><h3><svg class="i" aria-hidden="true"><use href="#loop"/></svg>A rule you keep typing</h3><p><small>You keep typing</small>run the tests first</p><svg viewBox="0 0 24 24" fill="none" stroke="#1a1228" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg><p><small>After you accept</small>Claude runs them before it says done</p></div><div class="f" style="background:#ff9d7a"><h3><svg class="i" aria-hidden="true"><use href="#bolt"/></svg>A routine worth one command</h3><p><small>You keep asking for</small>changelog, version, customer post</p><svg viewBox="0 0 24 24" fill="none" stroke="#1a1228" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg><p><small>After you accept</small>/shop-release</p></div><div class="f" style="background:#9ad0ff"><h3><svg class="i" aria-hidden="true"><use href="#pen"/></svg>A detail you left out</h3><p><small>You typed</small>the order emails look wrong</p><svg viewBox="0 0 24 24" fill="none" stroke="#1a1228" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg><p><small>What would have worked</small>the pickup email has no date</p></div></div></section>
+<section data-light="#9ad0ff"><h2>Your chats are yours</h2><div class="two"><div><svg class="i" aria-hidden="true"><use href="#lap"/></svg><h3>Stays on your computer</h3><p>The report and your choices. The plugin has no server and makes no network calls.</p></div><div><svg class="i" aria-hidden="true"><use href="#send"/></svg><h3>Goes to your AI provider</h3><p>Past prompts and parts of Claude's replies, under your own account, to write the report.</p></div></div></section>
+</main><footer><a href="https://github.com/shurutech/hindsight-coach"><svg class="i" aria-hidden="true"><use href="#gh"/></svg>GitHub</a><a href="https://github.com/shurutech/hindsight-coach/blob/main/CONTRIBUTING.md"><svg class="i" aria-hidden="true"><use href="#fork"/></svg>Contribute</a><a href="https://github.com/shurutech/hindsight-coach/issues/new/choose"><svg class="i" aria-hidden="true"><use href="#bug"/></svg>Report a bug</a><a href="https://github.com/shurutech/hindsight-coach/blob/main/SECURITY.md"><svg class="i" aria-hidden="true"><use href="#shield"/></svg>Security</a><a href="https://github.com/shurutech/hindsight-coach/blob/main/CODE_OF_CONDUCT.md"><svg class="i" aria-hidden="true"><use href="#heart"/></svg>Code of conduct</a><a href="https://github.com/shurutech/hindsight-coach/blob/main/LICENSE"><svg class="i" aria-hidden="true"><use href="#scale"/></svg>MIT licence</a><a href="https://shurutech.com">Made at Shuru</a></footer>
+<script>
+document.querySelector('#watch').onclick=e=>{e.preventDefault();const v=document.querySelector('video'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let done=false;
+const go=()=>{if(done)return;done=true;v.focus({preventScroll:true});v.currentTime=0;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})};
+v.pause();v.preload='auto';const seen=new IntersectionObserver(([x])=>{if(x.intersectionRatio<.95)return;seen.disconnect();setTimeout(go,calm?0:250)},{threshold:[.95,1]});seen.observe(v);setTimeout(()=>{seen.disconnect();go()},2500);v.scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})};
+const icon=n=>`<svg class="i" aria-hidden="true"><use href="#${n}"/></svg>`;
+const put=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}};
+const copies=(b,t,done,fail)=>{const was=b.innerHTML;let timer;b.onclick=async()=>{const ok=await put(t);b.innerHTML=ok?done:fail;b.classList.toggle('ok',ok);clearTimeout(timer);timer=setTimeout(()=>{b.innerHTML=was;b.classList.remove('ok')},2200)}};
+const install=document.querySelector('#use pre').textContent;
+document.querySelectorAll('pre').forEach(p=>{const t=p.textContent,d=document.createElement('div'),b=document.createElement('button');d.className='cmd';b.type='button';b.setAttribute('aria-live','polite');b.innerHTML=icon('copy')+'Copy';p.before(d);d.append(p,b);p.innerHTML=t.split('\n').map(l=>`<span class="ln${l.startsWith('claude')?'':' in'}">${l.replace(/[^\s]+/g,'<span>$&</span>')}</span>`).join('');if('eg'in p.dataset)b.remove();else copies(b,t,icon('ok')+'Copied','Select it')});
+{const b=document.querySelector('.pill'),t=install;b.setAttribute('aria-label','Copy the install commands');copies(b,t,icon('ok')+'<code>Copied. Paste in terminal</code>',icon('down')+'<code>See the steps below</code>')}
+</script>
+<script type="module">
+import * as T from 'three';
+import M2 from 'matter';
+import {Reflector} from 'three/addons/objects/Reflector.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+{
+const $=q=>document.querySelector(q),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+await Promise.race([document.fonts.load('900 60px Nunito'),new Promise(r=>setTimeout(r,2500))]);
+const hero=$('.hero'),film=$('video'),R=new T.WebGLRenderer({canvas:$('#c'),antialias:true,alpha:true});R.autoClear=false;const ENV=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;
+const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>1-(1-clamp(x))**3,io=x=>{x=clamp(x);return x*x*(3-2*x)};
+let seed=7;const rnd=(a=0,b=1)=>{seed=(seed*16807)%2147483647;return a+seed/2147483647*(b-a)};
+
+// Lets a bubble crumble from left to right: every speck of it goes when "gone" passes its own number.
+const crumble=(m,w)=>{const u={value:0},W={value:w};m.onBeforeCompile=s=>{s.uniforms.gone=u;s.uniforms.wide=W;
+s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vAt;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAt=position.xy;');
+s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vAt;uniform float gone,wide;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(gone>0.){vec2 g=floor(vAt*26.);if(fract(sin(dot(g,vec2(12.9898,78.233)))*43758.5453)*.35+clamp(vAt.x/wide+.5,0.,1.)*.65<gone)discard;}')};return u};
+
+// A chat bubble: a rounded block with one tight corner and its words on the front.
+const block=(w,h,d,r)=>{const s=new T.Shape(),x=-w/2,y=-h/2,c=r*.22;s.moveTo(x+r,y);s.lineTo(x+w-c,y);s.quadraticCurveTo(x+w,y,x+w,y+c);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r-.001,y);return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:4,curveSegments:10}).translate(0,0,-d/2)};
+const bubble=(text,color,ink,size)=>{const c=document.createElement('canvas'),x=c.getContext('2d'),f='900 92px Nunito,"Trebuchet MS",sans-serif';x.font=f;c.width=Math.ceil(x.measureText(text).width)+20;c.height=129;x.font=f;x.fillStyle=ink;x.textBaseline='middle';x.fillText(text,10,65);const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+const tw=c.width/92*size,th=1.4*size,w=tw+.6,h=th+.36,mat=new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.3,roughness:.36,transparent:true}),txt=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}),g=new T.Group(),b=new T.Mesh(block(w,h,.26,Math.min(.42,h*.4)),mat),p=new T.Mesh(new T.PlaneGeometry(tw,th),txt);b.castShadow=b.receiveShadow=true;p.position.z=.19;g.add(b,p);
+const g1=crumble(mat,w),g2=crumble(txt,w);return Object.assign(g,{w,h,color,look(o,gone=0,dim=1){mat.color.set(color).multiplyScalar(dim);mat.emissive.copy(mat.color);txt.color.setScalar(dim);mat.opacity=txt.opacity=o;g1.value=g2.value=gone;g.visible=o>.01&&gone<1;b.castShadow=o>.6&&gone<.5}})};
+
+const SAY=['run the tests first','did you run the tests?','tests first please','run them again','please run the tests','run the tests','tests?? run them first'],REST=['add a search box','make it blue','fix the header','sort by price','new cake page','update the menu','opening hours','change the logo','smaller photos','show the total','add a map','rename this','bigger buttons','dark mode','write the readme','add a filter','move it left','new footer','fix the login','export to csv','add an icon','clean this up','explain this','add a form','undo that','try again','make it faster'],Y=0xffc93c,G=0x8fe3b4,PAINT=[[0xf6f1ff,'#1a1228'],[0x4b4066,'#ffffff'],[0x6a5a92,'#ffffff']];
+const S=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.1,80);S.environment=ENV;S.environmentIntensity=.16;S.add(new T.HemisphereLight(0xffffff,0x6a5a90,.95));
+// A slab of frosted glass. The top mirrors the bubbles, scattered by the frost; the front edge is bright, like cut glass.
+const slab={l:{value:-3},r:{value:8},back:{value:-2.6},front:{value:2.2},glowing:{value:new T.Color(Y)}},floor=new Reflector(new T.PlaneGeometry(1,1),{textureWidth:1400,textureHeight:800,multisample:4,shader:{name:'Glass',uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},l:{value:0},r:{value:0},back:{value:0},front:{value:0},glowing:{value:null}},vertexShader:`uniform mat4 textureMatrix;varying vec4 vU;varying vec3 vW;void main(){vU=textureMatrix*vec4(position,1.);vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`uniform sampler2D tDiffuse;uniform float l,r,back,front;uniform vec3 glowing;varying vec4 vU;varying vec3 vW;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec2 u=vU.xy/vU.w;float d=(vW.z-back)/(front-back),turn=h(gl_FragCoord.xy)*6.283;vec4 c=vec4(0.);for(int i=0;i<40;i++){float k=float(i),q=sqrt((k+.5)/40.),t=k*2.39996+turn;c+=texture2D(tDiffuse,u+vec2(cos(t)*.011,sin(t)*.02)*q*(.45+d));}c/=40.;
+float e=min(min(vW.x-l,r-vW.x),min((front-vW.z)*1.3,(vW.z-back)*.8)),rim=1.-smoothstep(.0,.05,e),x=(vW.x-l)/(r-l)+d*.22;
+float shine=smoothstep(.16,.2,x)*(1.-smoothstep(.34,.38,x))+.6*smoothstep(.41,.43,x)*(1.-smoothstep(.47,.49,x));
+vec3 g=mix(vec3(.030,.022,.058),vec3(.072,.054,.135),d)+shine*vec3(.030,.026,.050)+(h(floor(vW.xz*90.))-.5)*.012+glowing*.022*(1.-abs(x-.6));
+gl_FragColor=vec4(g+c.rgb*.62*c.a+rim*vec3(.34,.29,.55),.88);
+#include <colorspace_fragment>
+}`}});floor.material.transparent=true;floor.material.depthWrite=false;floor.renderOrder=-1;floor.rotation.x=-Math.PI/2;for(const n in slab)floor.material.uniforms[n]=slab[n];S.add(floor);
+const edge=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({transparent:true,uniforms:slab,vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform vec3 glowing;varying vec2 v;void main(){float top=smoothstep(.86,.97,v.y),low=1.-smoothstep(.0,.12,v.y),mid=.5+.5*sin(v.x*9.+1.);gl_FragColor=vec4(mix(vec3(.055,.038,.12),vec3(.16,.12,.32),v.y*.6+mid*.4)+top*vec3(.62,.55,.88)+low*vec3(.10,.08,.2)+glowing*.05*mid,.96);
+#include <colorspace_fragment>
+}`}));edge.renderOrder=-1;S.add(edge);
+const glow=new T.PointLight(G,0,0,1.6);S.add(glow);
+
+// The wall behind the page: rows of old chat bubbles. Lights move over it and waves run through it.
+const B=new T.Scene(),wallCam=new T.PerspectiveCamera(32,1,.1,80),WZ=-4.5,rings=Array.from({length:6},()=>new T.Vector4(0,0,-99,0)),ringColor=rings.map(()=>new T.Color()),wallU={time:{value:0},rings:{value:rings},ringColor:{value:ringColor}};B.environment=ENV;B.environmentIntensity=.05;B.add(new T.HemisphereLight(0x9b86d8,0x14101c,.35));
+const tile=new T.MeshStandardMaterial({color:0x221a35,roughness:.5,metalness:.2});tile.onBeforeCompile=q=>{Object.assign(q.uniforms,wallU);
+q.vertexShader=q.vertexShader.replace('#include <common>',`#include <common>
+uniform float time;uniform vec4 rings[6];uniform vec3 ringColor[6];varying vec3 vRing;`).replace('#include <begin_vertex>',`#include <begin_vertex>
+vec2 at=instanceMatrix[3].xy;vRing=vec3(0.);transformed.z+=sin(at.x*.55+time*.6)*sin(at.y*.7-time*.45)*.22;
+for(int i=0;i<6;i++){float age=time-rings[i].z,w=exp(-pow((distance(at,rings[i].xy)-age*8.)*.75,2.))*rings[i].w*exp(-age*1.1)*step(0.,age);transformed.z+=w*1.3;vRing+=ringColor[i]*w;}`);
+q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRing;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vRing*.2;')};
+{const sizes=[1.7,2.6,3.6],spots=[[],[],[]],lines=[];for(let y=-10,row=0;y<10;y+=1.3,row++)for(let x=-19+rnd(0,3);x<19;){const n=Math.floor(rnd(0,2.999)),w=sizes[n];if(rnd()>.3){const z=rnd(-.2,.12);spots[n].push([x+w/2,y,z]);const L=(w-.75)*rnd(.55,1);lines.push([x+.36+L/2,y+.11,z,L]);if(n)lines.push([x+.36+L*.3,y-.13,z,L*.6])}x+=w+rnd(.3,.9)}
+const m=new T.Matrix4(),q=new T.Quaternion(),put=(t,l)=>{t.frustumCulled=false;B.add(t)};spots.forEach((l,n)=>{const t=new T.InstancedMesh(block(sizes[n]-.1,.86,.3,.4),tile,l.length);l.forEach(([x,y,z],i)=>t.setMatrixAt(i,m.makeTranslation(x,y,WZ+z)));put(t)});
+const ink=tile.clone();ink.onBeforeCompile=tile.onBeforeCompile;ink.color.set(0x41365c);const t=new T.InstancedMesh(new T.PlaneGeometry(1,.1),ink,lines.length);lines.forEach(([x,y,z,L],i)=>t.setMatrixAt(i,m.compose(new T.Vector3(x,y,WZ+z+.22),q,new T.Vector3(L,1,1))));put(t)}
+const lamp=(c,i)=>{const l=new T.PointLight(c,i,0,1.7);B.add(l);return l},torch=lamp(0xcdb8ff,20),warm=lamp(Y,60),cool=lamp(0x7a4dff,60);
+let ring=0;const wave2=(x,y,color,power)=>{rings[ring].set(x,y,wallU.time.value,power);ringColor[ring].set(color);ring=(ring+1)%6};
+const spot=new T.Vector3(),onWall=(nx,ny,o=new T.Vector3())=>{const h=Math.tan(Math.PI*16/180)*(wallCam.position.z-WZ);return o.set(nx*h*wallCam.aspect,ny*h,WZ)};
+const ripple=(p,color,power)=>{if(still)return;spot.copy(p).project(cam);onWall(spot.x,spot.y,spot);wave2(spot.x,spot.y,color,power)};
+const sun=new T.DirectionalLight(0xffffff,1.75);sun.position.set(4,9,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-13,right:13,top:11,bottom:-11,far:40});sun.shadow.radius=5;S.add(sun);
+let other=0;const all=Array.from({length:34},(_,i)=>{const say=i%4===1&&i<28,[c,ink]=PAINT[i%3],g=bubble(say?SAY[i>>2]:REST[other++],say?Y:c,say?'#1a1228':ink,.31);Object.assign(g,{say,big:say?1.12:rnd(.94,1.12),r:[rnd(),rnd(),rnd(-1,1)],at:i*.085});S.add(g);return g}),one=bubble('run the tests first  ✓',G,'#1a1228',.62);S.add(one);
+const held=[1,2,3,4,5,6,7].map(n=>bubble('run the tests first'+(n>1?'  ×'+n:''),Y,'#1a1228',.62)),tag=bubble('Claude remembers this',0x1a1228,'#8fe3b4',.34);S.add(...held,tag);
+
+// While the green rule is on show, everything behind it is drawn first, then darkened and put slightly out of focus.
+[one,tag].forEach(g=>g.traverse(o=>o.layers.set(1)));cam.layers.enable(1);S.traverse(o=>o.isLight&&o.layers.enable(1));
+const back=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4}),soft=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:back.texture},f:{value:0},px:{value:new T.Vector2()},bg:{value:new T.Color(0x14101c)}},vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`uniform sampler2D t;uniform float f;uniform vec2 px;uniform vec3 bg;varying vec2 v;
+void main(){vec4 c=vec4(0.);for(int i=0;i<36;i++){float k=float(i),a=k*2.39996;c+=texture2D(t,v+vec2(cos(a),sin(a))*sqrt(k/36.)*px*f);}c/=36.;gl_FragColor=vec4((c.rgb+bg*(1.-c.a))*(1.-.68*f),1.);
+#include <colorspace_fragment>
+}`}));soft.frustumCulled=false;const over=new T.Scene();over.add(soft);
+const focus=()=>{const c=turn();return io((c-RULE)/.45)*(1-io((c-DUST+.55)/.5))};
+
+// The story, in seconds. Bubbles are thrown in once; then it loops: repeats fly out, become one rule, all turns to dust, the pile comes back.
+const FALL=5,GO=.7,LIFT=.3,FLY=.42,RULE=3.05,DUST=5.9,WAVE=.5,CRUMBLE=1.1,BACK=8,BUILD=1.1,GREEN=7.4,AGAIN=8.5,LOOP=11.6,H=1/120,U=100;
+let world,wide,box,gap,clock=0,cast=[],says=[],ruleAt=new T.Vector3(),ruleSize=1;
+const turn=()=>clock<FALL?-1:(clock-FALL)%LOOP,wave=x=>WAVE*clamp((x-box.l)/(box.r-box.l));
+// The flat physics keeps every bubble solid: nothing can pass through anything else.
+const start=()=>{clock=0;dust.visible=false;const n=wide?Math.round(Math.min(34,Math.max(24,(box.r-box.l)*2.9))):14;cast=all.slice(0,n);says=cast.filter(g=>g.say);all.forEach(g=>g.look(0));
+const W=box.r-box.l;gap=null;ruleSize=Math.min(.96,W*(wide?.7:.9)/one.w);ruleAt.set((box.l+box.r)/2,box.mid,1);
+const k=Math.min(1.1,Math.sqrt(W*box.h*.66/cast.reduce((t,g)=>t+(g.w+.12)*(g.h+.12)*g.big**2,0)));
+world=M2.Engine.create({positionIterations:14,velocityIterations:10});world.gravity.y=-1.25;const wall=(x,y,w,h,c)=>M2.Bodies.rectangle(x*U,y*U,w*U,h*U,{isStatic:true,friction:.7,collisionFilter:{category:c}});M2.Composite.add(world.world,[wall(0,box.y-1,60,2,1),wall(box.l-1,box.y+14,2,30,2),wall(box.r+1,box.y+14,2,30,2)]);
+cast.forEach((g,i)=>{g.k=k*g.big;const w=(g.w+.12)*g.k,h=(g.h+.12)*g.k,[p,q,s]=g.r,
+// Four places to be thrown from: the right side, over the left, straight from the top, over the right.
+[x,y,vx,vy]=[[box.r+w,box.y+4+p*3,-6-q*11,2+p*3],[box.l+w*.6+p,box.y+9.5+q,4+q*12,0],[box.l+w+p*(W-2*w),box.y+9.5+q,s*4,-3],[box.r-w-p*2,box.y+9.5+q,-4-q*10,0]][i%4];
+g.body=M2.Bodies.rectangle(x*U,y*U,w*U,h*U,{angle:s*.7,friction:.6,frictionStatic:1,restitution:.28,density:.002,chamfer:{radius:h*U*.3},collisionFilter:{category:1,mask:1}});M2.Body.setVelocity(g.body,{x:vx,y:vy});M2.Body.setAngularVelocity(g.body,s*.12);g.half=w/2;g.in=g.inside=g.out=g.up=false;g.home=null})};
+const step=()=>{const was=turn();clock+=H;const c=turn();
+if(was<0&&c>=0)cast.forEach(g=>g.home={x:g.body.position.x,y:g.body.position.y,a:g.body.angle});
+// The stack opens in the middle: what is above the line gets lifted, the rule fills the gap and carries it.
+if(c>=0&&c<DUST){const top=()=>Math.max(box.y,...cast.filter(g=>!g.up&&!g.say).map(g=>g.body.bounds.max.y/U))+.06;
+if(!gap){const line=box.mid-1.12*ruleSize+.2;cast.forEach(g=>g.up=g.body.bounds.max.y/U>line);gap={l:ruleAt.x-one.w*ruleSize*.56,r:ruleAt.x+one.w*ruleSize*.56,b:top()}}
+// When the repeats have left, the stack below settles; the rule settles with it, so no hole opens under it.
+gap.b+=Math.max(-.012,Math.min(.012,top()-gap.b));ruleAt.y=gap.b+1.62*ruleSize;glow.position.copy(ruleAt).add(new T.Vector3(0,.6,4.2))}
+if(c>=DUST)gap=null;
+if(c<0)cast.forEach(g=>{if(!g.in&&clock>=g.at){g.in=true;M2.Composite.add(world.world,g.body)}});
+if(c>=0&&c<DUST)says.forEach((g,n)=>{if(!g.out&&c>=GO+n*LIFT){g.out=true;M2.Composite.remove(world.world,g.body)}});
+if(was<RULE&&c>=RULE)ripple(ruleAt,G,1);says.forEach((g,n)=>{const t=GO+n*LIFT+FLY;if(was<t&&c>=t)ripple(ruleAt,Y,.3)});if(was<DUST&&c>=DUST)makeDust();if(was<GREEN&&c>=GREEN)ripple(ruleAt,G,.6);
+if(was<BACK&&c>=BACK)cast.forEach(g=>{if(g.out){g.out=false;M2.Composite.add(world.world,g.body)}M2.Body.setPosition(g.body,g.home);M2.Body.setAngle(g.body,g.home.a);M2.Body.setVelocity(g.body,{x:0,y:0});M2.Body.setAngularVelocity(g.body,0)});
+if(c>=DUST)return;
+cast.forEach(g=>{const b=g.body,x=b.position.x/U;if(!g.in||g.out)return;
+M2.Body.setAngularVelocity(b,b.angularVelocity-b.angle*(g.up&&gap?.012:.005));
+if(!g.inside){if(x+g.half<box.r-.05&&x-g.half>box.l+.05){g.inside=true;b.collisionFilter.mask=3}else if(x+g.half>=box.r-.05&&b.velocity.x>-4)M2.Body.setVelocity(b,{x:-4,y:b.velocity.y})}
+if(gap&&g.up&&b.bounds.max.x/U>gap.l&&b.bounds.min.x/U<gap.r){const need=(gap.b+2.42*ruleSize*io(c/(GO+.1))-b.bounds.min.y/U)*U;if(need>0){M2.Body.translate(b,{x:0,y:Math.min(need,c>1.1?60:9)});M2.Body.setVelocity(b,{x:b.velocity.x*.9,y:Math.max(0,b.velocity.y)})}}});M2.Engine.update(world,H*1000)};
+
+// Every grain leaves something on the screen and becomes part of a bubble in the next pile.
+const N=24000,dust=new T.Points(new T.BufferGeometry(),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{now:{value:0},px:{value:1}},vertexShader:`attribute vec3 to,was,tint,drift;attribute vec2 when;uniform float now,px;varying vec3 vC;varying float vA;
+void main(){float u=clamp((now-when.x)/(when.y-when.x),0.,1.),e=u*u*u*(u*(u*6.-15.)+10.),m=sin(3.14159*u);vec3 p=mix(position,to,e)+drift*m;p.x+=sin(now*1.7+drift.y*3.)*.35*m;p.y+=cos(now*1.4+drift.x*3.)*.35*m;
+vC=mix(was,tint,smoothstep(.45,.8,u));vA=step(when.x,now)*(1.-smoothstep(when.y,when.y+.12,now));vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=(.04+.03*fract(drift.z*7.))*px/-v.z;}`,
+fragmentShader:`varying vec3 vC;varying float vA;void main(){if(vA<.01||length(gl_PointCoord-.5)>.5)discard;gl_FragColor=vec4(vC,vA);
+#include <colorspace_fragment>
+}`}));dust.frustumCulled=false;S.add(dust);
+const makeDust=()=>{const A={position:[],to:[],was:[],tint:[],drift:[],when:[]},from=[{g:one,k:ruleSize*1.35,x:ruleAt.x,y:ruleAt.y,a:0,z:1.2},...cast.filter(g=>!g.out).map(g=>({g,k:g.k,x:g.body.position.x/U,y:g.body.position.y/U,a:g.body.angle,z:.2}))],to=cast.map(g=>({g,k:g.k,x:g.home.x/U,y:g.home.y/U,a:g.home.a,z:.2}));
+from[0].draw=ruleSize;const pick=l=>{let t=0;l.forEach(o=>o.sum=t+=o.g.w*o.g.h*o.k**2);return()=>{const r=rnd()*t;return l.find(o=>o.sum>=r)||l[0]}},put=(o,x,y)=>{const k=o.draw||o.k,X=x*o.g.w*k,Yy=y*o.g.h*k,c=Math.cos(o.a),s=Math.sin(o.a);return[o.x+X*c-Yy*s,o.y+X*s+Yy*c,o.z]},K=new T.Color();
+[[from.slice(1),to.filter(o=>!o.g.say),DUST,BACK,.6],[from.slice(0,1),to.filter(o=>o.g.say),GREEN,AGAIN,.4]].forEach(([F,L,t0,t1,part])=>{const P=pick(F),Q=pick(L);for(let i=0;i<N*part;i++){const f=P(),t=Q(),x=rnd(-.5,.5),X=rnd(-.5,.5),w=rnd(0,6.283),m=rnd(.2,1.5);A.position.push(...put(f,x,rnd(-.5,.5)));A.to.push(...put(t,X,rnd(-.5,.5)));K.set(f.g.color);A.was.push(K.r,K.g,K.b);K.set(t.g.color);A.tint.push(K.r,K.g,K.b);A.drift.push(Math.cos(w)*m*(wide?1:.5),Math.sin(w)*m*.6+.3,rnd(-1.2,.8));A.when.push(t0+wave(f.x)+CRUMBLE*(.65*(x+.5)+.35*rnd()),t1+wave(t.x)+BUILD*(1-.65*(X+.5)-.35*rnd()))}});
+for(const n in A)dust.geometry.setAttribute(n,new T.Float32BufferAttribute(A[n],n==='when'?2:3))};
+
+const look={x:0,y:0},mouse={x:0,y:0};
+const draw=()=>{const c=turn();
+cast.forEach(g=>{const p=g.body.position;g.position.set(p.x/U,p.y/U,0);g.rotation.z=g.body.angle;g.scale.setScalar(g.k);
+if(c<0)return g.look(g.in?1:0);
+if(c>=BACK)return g.look(1,1-clamp((c-(g.say?AGAIN:BACK)-wave(g.home.x/U))/BUILD));
+if(!g.out)return g.look(1,clamp((c-DUST-wave(p.x/U))/CRUMBLE),g.say?1:1-.5*io(c/.3)*(1-io((c-RULE)/.5)));
+// A repeat lifts straight out of the pile, then flies to the place of the rule. The first one waits there for the rest.
+const n=says.indexOf(g),t=c-GO-n*LIFT,e=io(t/FLY),up=Math.sin(Math.PI*e);g.position.z=ease(t/.18)*(1.2-n*.02);g.position.lerp(ruleAt,e);g.position.y+=up*.5;g.position.z=ease(t/.18)*1.1-n*.03;g.rotation.z*=1-e;g.scale.setScalar(n?g.k*(1-.6*e*e):g.k+(ruleSize*2-g.k)*e);g.look(t<FLY-.02?1:0)});
+const hit=says.reduce((v,_,n)=>{const t=c-GO-n*LIFT-FLY;return n&&t>0&&t<.13?Math.sin(Math.PI*t/.13)*.09:v},0);const count=c<0||c>RULE+.1?0:says.filter((_,n)=>c>=GO+n*LIFT+FLY-.02).length;held.forEach((h,i)=>{h.look(i+1===count?1:0);h.position.copy(ruleAt);h.scale.setScalar(ruleSize*(1+hit))});
+const z=ease((c-RULE)/.45);one.position.copy(ruleAt);one.position.y+=Math.sin(Math.max(0,c-RULE)*1.8)*.07*(1-io((c-4.2)/.7));one.scale.setScalar(Math.max(.001,z*(1+.22*Math.sin(Math.PI*z))*ruleSize));one.rotation.y=Math.sin((c-RULE)*1.6)*.1*(1-io((c-4.2)/.7));one.look(z>0?1:0,clamp((c-GREEN-wave(ruleAt.x))/CRUMBLE));const q=ease((c-RULE-.45)/.4)*(1-io((c-GREEN)/.25));tag.look(q>.01?1:0);tag.position.copy(one.position);tag.position.y-=.62*ruleSize*1.1+.5*ruleSize;tag.scale.setScalar(Math.max(.001,q*ruleSize*.92));
+glow.intensity=c<0?0:15*z*(1-clamp((c-GREEN)/CRUMBLE));dust.visible=c>=DUST&&c<AGAIN+WAVE+BUILD+.2;dust.material.uniforms.now.value=c;slab.glowing.value.copy(lit);frame()};
+// Draws the wall for the whole page, then the pile on top while the header is in view.
+let W=1,V=1,HH=1,shift=0,lit=new T.Color(Y),violet=new T.Color(0x7a4dff),want=new T.Color(Y),sections=[...document.querySelectorAll('[data-light]')],pix=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),tick=0;pix.canvas.width=pix.canvas.height=4;
+const aim=()=>{cam.setViewOffset(W,HH,0,shift+scrollY,W,V);cam.updateProjectionMatrix()};
+const frame=()=>{const t=wallU.time.value,top=scrollY<HH*.6;look.x+=(mouse.x-look.x)*.06;look.y+=(mouse.y-look.y)*.06;
+want.set(Y);if(!top)for(const q of sections){const b=q.getBoundingClientRect();if(b.top<V*.55&&b.bottom>V*.4)want.set(q.dataset.light)}
+if(!film.paused&&!top&&tick++%20===0){try{pix.drawImage(film,0,0,4,4);const d=pix.getImageData(0,0,4,4).data;let a=0,g=0,b=0;for(let i=0;i<64;i+=4){a+=d[i];g+=d[i+1];b+=d[i+2]}film.tone=[a/4080,g/4080,b/4080]}catch{film.tone=null}}if(!film.paused&&film.tone&&!top)want.setRGB(...film.tone,T.SRGBColorSpace);
+lit.lerp(want,.06);warm.color.copy(lit);wallCam.position.set(look.x*.7,look.y*.45,wide?16:21);wallCam.lookAt(0,0,WZ);
+const n=wide?1:.42;onWall(mouse.x,mouse.y,torch.position).z=WZ+4;warm.position.set((3.5+Math.sin(t*.37)*7)*n,Math.sin(t*.53)*3.4,WZ+5);warm.intensity=top?30:95;cool.intensity=top?36:60;cool.color.lerp(top?violet:lit,.05);cool.position.set((2+Math.cos(t*.29)*9)*n,Math.cos(t*.41)*3.6,WZ+5);
+const f=scrollY<HH?focus():0;soft.material.uniforms.f.value=f;if(f>0)R.setRenderTarget(back);R.clear();R.render(B,wallCam);if(scrollY<HH){aim();cam.position.set(look.x*.4,(wide?1.5:1.3)+look.y*.3,wide?16:21);cam.lookAt(0,wide?.1:0,0);R.clearDepth();if(!f)return R.render(S,cam);cam.layers.set(0);R.render(S,cam);R.setRenderTarget(null);R.clear();R.render(over,cam);cam.layers.set(1);R.render(S,cam);cam.layers.enable(0)}};
+const size=()=>{const c=$('.copy').getBoundingClientRect();W=innerWidth;V=$('#c').clientHeight;HH=hero.clientHeight;const h=HH;R.setSize(W,V,false);{const p=R.getPixelRatio(),b=W>1000?6:4;back.setSize(W*p,V*p);soft.material.uniforms.px.value.set(b/W,b/V)}wide=W>1000;wallCam.aspect=W/V;wallCam.updateProjectionMatrix();cam.aspect=W/h;
+if(wide){shift=0;cam.zoom=Math.min(1,W/h/1.7)}else{const e=Math.min(h,W/.462);cam.zoom=e/h;shift=-(h/2-.115*e-34)}aim();dust.material.uniforms.px.value=V*R.getPixelRatio()*cam.projectionMatrix.elements[5]/2;
+// The pile gets everything from the end of the text to the edge of the screen.
+const half=16*Math.tan(Math.PI*16/180)*W/h/cam.zoom,b=wide?{l:(c.right/W*2-1)*half+.7,r:half-.5,y:-2.95,h:4.5,mid:.15}:{l:-2.6,r:2.6,y:-.55,h:4.1,mid:2.1};if(!box||Math.abs(b.l-box.l)+Math.abs(b.r-box.r)>.2){box=b;start();if(still)while(clock<FALL+4.4)step()}const u=slab;u.l.value=wide?box.l-.45:-5;u.r.value=wide?half+3:5;u.front.value=wide?2.2:1.8;const w=u.r.value-u.l.value,x=(u.l.value+u.r.value)/2,z=u.front.value,y=box.y-.02;floor.scale.set(w,z-u.back.value,1);floor.position.set(x,y,(z+u.back.value)/2);edge.scale.set(w,.24,1);edge.position.set(x,y-.12,z);if(still)draw()};
+addEventListener('resize',size);size();if(still)addEventListener('scroll',()=>requestAnimationFrame(frame),{passive:true});
+if(!still){let last=0,debt=0;addEventListener('pointermove',e=>{mouse.x=e.clientX/innerWidth*2-1;mouse.y=1-e.clientY/innerHeight*2});addEventListener('pointerdown',e=>{const p=onWall(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);wave2(p.x,p.y,lit.getHex(),.7)});
+R.setAnimationLoop(n=>{const d=Math.min(.05,(n-last)/1000);if(!film.paused||scrollY>=HH){if(n-last<(film.paused?30:62))return;last=n;wallU.time.value+=d;return frame()}last=n;wallU.time.value+=d;for(debt+=d;debt>=H;debt-=H)step();draw()})}
+self.ready=1;const load=()=>{if(film.paused&&!navigator.connection?.saveData)film.preload='auto'};document.readyState==='complete'?load():addEventListener('load',load,{once:true});self.clock=()=>clock;
+// For checks: deepest overlap between solid bubbles, how many are outside the space, how far any reach into the gap, and where the rule is on screen.
+self.pile=()=>{const l=cast.filter(g=>g.in&&!g.out),b=l.map(g=>g.body);let d=0;b.forEach((x,i)=>b.slice(0,i).forEach(y=>{const c=M2.Collision.collides(x,y);if(c)d=Math.max(d,c.depth/U)}));return{bubbles:l.length,overlap:+d.toFixed(3),outside:b.filter(x=>x.bounds.min.x/U<box.l-.05||x.bounds.max.x/U>box.r+.05||x.bounds.min.y/U<box.y-.05).length,inGap:gap?+Math.max(0,...cast.filter(g=>g.in&&!g.out&&!(g.say&&!g.up)&&g.body.bounds.max.x/U>gap.l&&g.body.bounds.min.x/U<gap.r).map(g=>Math.min(g.body.bounds.max.y/U-gap.b,gap.b+2.3*ruleSize-g.body.bounds.min.y/U))).toFixed(3):0,rule:(()=>{const p=ruleAt.clone().project(cam);return[Math.round((p.x+1)/2*W),Math.round((1-p.y)/2*V)]})(),tilt:Math.round(Math.max(...b.map(x=>Math.abs(x.angle)))*57.3)}};
+}
+</script></body></html>
