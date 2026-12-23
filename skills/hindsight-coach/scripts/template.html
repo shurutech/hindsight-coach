@@ -53,7 +53,7 @@ mark{background:var(--tag);color:var(--tag-ink);border-radius:6px;padding:0 .2em
 @media(prefers-reduced-motion:no-preference){.card:not(.seen) .compare>div>:not(h3){opacity:0}.seen .compare>div>:not(h3){animation:turn .35s both}.seen .now-side>:nth-child(3){animation-delay:.22s}.seen .now-side>:nth-child(n+4){animation-delay:.44s}.seen .next-side>:not(h3){animation-delay:.6s}}@keyframes turn{from{opacity:0;translate:0 10px}}
 @media(max-height:760px) and (min-width:761px){.short{-webkit-line-clamp:2}}
 @media(max-width:760px){.compare{grid-template-columns:minmax(0,1fr)}.arrow{rotate:90deg;margin-block:8px;justify-self:center}}
-.dots{display:flex;gap:5px;padding:12px clamp(12px,4vw,40px);background:var(--bg);align-items:center;height:34px}.dots i{flex:1;max-width:none;height:5px;border-radius:3px;background:light-dark(#d8d4df,#37323f);transition:background .2s,height .2s}.dots i.on{height:10px;border-radius:5px;background:light-dark(#1a1228,#f6f1ff)}.dots i[data-pick=accept]{background:light-dark(#2fae72,#8fe3b4)}.dots i[data-pick=reject]{background:light-dark(#e8635f,#ffaba6)}
+.dots{display:flex;gap:5px;padding:12px clamp(12px,4vw,40px);background:var(--bg);align-items:center;height:34px}.dots i{flex:1;max-width:none;height:5px;border-radius:3px;background:light-dark(#d8d4df,#37323f);transition:background .2s,height .2s}.dots i.on{height:10px;border-radius:5px;background:light-dark(#1a1228,#f6f1ff)}.dots i:is([data-pick=accept],.read){background:light-dark(#2fae72,#8fe3b4)}.dots i[data-pick=reject]{background:light-dark(#e8635f,#ffaba6)}
 .nav{display:grid;grid-template-columns:minmax(48px,1fr) auto minmax(48px,1fr);align-items:center;gap:20px;padding:12px clamp(16px,4vw,40px);min-height:82px}
 .step{width:48px;min-height:48px;padding:0;border:0;display:grid;place-items:center;border-radius:50%;justify-self:end}.step:hover{background:light-dark(#efedf2,#2b2634)}.step::before{content:"";width:12px;height:12px;border:solid;border-width:3px 3px 0 0;transform:translateX(-2px) rotate(45deg)}.step.back{justify-self:start}.step.back::before{transform:translateX(2px) rotate(-135deg)}
 .main .choose{gap:14px}.onward,.copy{min-width:200px;min-height:58px;font-size:19px;background:light-dark(#1a1228,#f6f1ff);color:light-dark(#fff,#1a1228);border:0}.bar{justify-content:center;text-align:center}
@@ -269,10 +269,16 @@ const burst = (no, v) => {
 };
 const act = () => { if (shown === at) return; const back = dust; settle(); if (at !== fix) fix = null; const left = ordered[shown]; shown = at; if (left && drafts.has(left.no)) drafts.get(left.no).trim() ? save(left.no, true) : cancel(left.no); draw(); sync();
   if (back && choices[at]) [...choices[at].children].forEach((b, i) => b.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .65 }, { transform: 'none' }], { duration: 380, delay: i * 80, easing: 'ease-out', fill: 'backwards' })); };
-// The strip at the top shows what was decided on each card.
-document.addEventListener('picks', () => ordered.forEach((x, i) => { dots.children[i].dataset.pick = picks.get(x.no) || ''; }));
+// The strip at the top shows progress: what was decided on each suggestion, and green for the other cards once read.
+// The last one turns green when nothing is left to decide.
+const strip = () => [...dots.children].forEach((d, i) => {
+  d.classList.toggle('on', i === at); const x = ordered[i];
+  if (x) d.dataset.pick = picks.get(x.no) || '';
+  else d.classList.toggle('read', cards[i].classList.contains('seen') && (i < cards.length - 1 || ordered.every(o => picks.get(o.no))));
+});
+document.addEventListener('picks', strip);
 document.addEventListener('picks', list);
-const mark = () => { at = Math.round(deck.scrollLeft / deck.clientWidth); cards[at].classList.add('seen'); [...dots.children].forEach((d, i) => d.classList.toggle('on', i === at)); act(); };
+const mark = () => { at = Math.round(deck.scrollLeft / deck.clientWidth); cards[at].classList.add('seen'); strip(); act(); };
 deck.addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark);
 addEventListener('keydown', e => { if (e.target.tagName === 'TEXTAREA') return; if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); } });
 document.body.append(V.demo ? h('div', { class: 'top' }, h('b', {}, 'Example, made-up content'), dots) : dots, deck, h('nav', { class: 'nav', 'aria-label': 'Cards' }, prev, main, next)); sync(); mark();
